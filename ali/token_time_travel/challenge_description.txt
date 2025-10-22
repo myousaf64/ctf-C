@@ -1,0 +1,22 @@
+⏰ **Token Time Travel** 🚀
+
+*"Great Scott! We need to go back... to admin privileges!"*
+
+You've stumbled upon a supposedly "secure" authentication system powered by JWT tokens. The admin panel is right there, taunting you with its secrets, but alas - you're just a regular user. How tragic! 😢
+
+But wait... what if you could rewrite history? What if you could convince the system that you were ALWAYS an admin? What if you could... *travel through time?* ⚡
+
+The system's using JSON Web Tokens (JWT) - those fancy three-part strings that look like gibberish but actually contain juicy information about who you are and what you can do. Somewhere in there is your role: "user". But what if we could make it say "admin" instead? 🤔
+
+**Your mission:**
+Become a time traveler! Manipulate your JWT token to grant yourself admin powers. No flux capacitor required - just a good understanding of how these tokens work (or don't work, in this case 😏).
+
+**What's in your hacker's toolkit:**
+- JWT tokens that are more fragile than they appear
+- An admin endpoint that's begging to be accessed
+- The power of base64 and a dream ✨
+- Questionable security decisions made by a backend developer
+
+*Remember: Not all algorithms are created equal. Some are... let's say... "special." 👀*
+
+Stuck in a time loop? Hit up `/api/hint?level=N` for 6 levels of progressive hints! Good luck, time traveler! 🌟

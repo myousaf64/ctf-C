@@ -1,0 +1,14 @@
+🏛️ **Command Archaeology** 🔍
+
+Welcome to our state-of-the-art File Analysis Service™! We use cutting-edge technology (okay, it's just the `file` command) to tell you what type of file you have. Revolutionary, right? 😎
+
+Our lead developer assured us that the system is "totally secure" and "nothing can go wrong." They even added a fancy blacklist to stop those pesky hackers! They said something about blocking `&&`, `||`, and other "dangerous" characters. Foolproof! 🛡️
+
+But between you and me... rumor has it there's a secret flag file hidden somewhere in the system. And maybe, just *maybe*, that blacklist isn't as comprehensive as our dev thinks it is... 🤔
+
+**Your mission:**
+Dig through the layers of "security" and unearth that hidden flag! Think like an archaeologist - sometimes you need to get creative with your tools to discover ancient treasures. Or in this case, find a sneaky way to read files you're not supposed to access. 😈
+
+*Pro tip: When one door closes, Unix usually has about 47 other ways to open it. Happy digging!*
+
+P.S. - Stuck? We've got 5 progressive hints built into the interface. No shame in asking for help! 💡

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token Time Travel - 42BCN CTF</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .description {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .description h2 {
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .description p {
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .warning strong {
+            color: #856404;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button.secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .button.hint-btn {
+            background: #28a745;
+            margin-top: 10px;
+        }
+
+        .output {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .output.error {
+            color: #ff6b6b;
+        }
+
+        .output.success {
+            color: #51cf66;
+        }
+
+        .token-display {
+            background: #f8f9fa;
+            border: 2px dashed #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .hint-section {
+            background: #e7f5ff;
+            border: 2px solid #339af0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .tips {
+            background: #f1f3f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .tips ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .tips li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        code {
+            background: #f1f3f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #e03131;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⏰ Token Time Travel</h1>
+        <p class="subtitle">Can you manipulate time itself to gain admin access?</p>
+
+        <div class="description">
+            <h2>🎯 Mission Briefing</h2>
+            <p>
+                You've intercepted a secure authentication system that uses JWT tokens. 
+                Intelligence suggests the admin panel is located at <code>/api/admin</code>.
+            </p>
+            <p>
+                Your objective: Gain administrative access and retrieve the classified flag.
+            </p>
+        </div>
+
+        <!-- Login Section -->
+        <div class="section">
+            <h3>🔐 Step 1: Login</h3>
+            <div class="input-group">
+                <label for="username">Username:</label>
+                <input type="text" id="username" placeholder="Enter your username (e.g., player1)" value="player1">
+            </div>
+            <button class="button" onclick="login()">Get Token</button>
+            
+            <div id="loginOutput" class="hidden"></div>
+            <div id="tokenDisplay" class="hidden"></div>
+        </div>
+
+        <!-- Verify Token Section -->
+        <div class="section">
+            <h3>🔍 Step 2: Inspect Your Token</h3>
+            <div class="input-group">
+                <label for="tokenToVerify">Your Token:</label>
+                <input type="text" id="tokenToVerify" placeholder="Paste your token here">
+            </div>
+            <button class="button secondary" onclick="verifyToken()">Decode Token</button>
+            
+            <div id="verifyOutput" class="hidden"></div>
+        </div>
+
+        <!-- Admin Access Section -->
+        <div class="section">
+            <h3>🎯 Step 3: Access Admin Endpoint</h3>
+            <div class="input-group">
+                <label for="adminToken">Admin Token:</label>
+                <input type="text" id="adminToken" placeholder="Paste your modified token here">
+            </div>
+            <button class="button" onclick="accessAdmin()">Get Flag</button>
+            
+            <div id="adminOutput" class="hidden"></div>
+        </div>
+
+        <!-- Resources Section -->
+        <div class="tips">
+            <h3>� Available Tools</h3>
+            <ul>
+                <li><code>/api/login</code> - Authenticate and receive a session token</li>
+                <li><code>/api/verify</code> - Inspect token structure</li>
+                <li><code>/api/admin</code> - Administrative endpoint (requires admin token)</li>
+                <li><code>/api/pubkey</code> - Retrieve public key information</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let currentToken = '';
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const output = document.getElementById('loginOutput');
+            const tokenDisplay = document.getElementById('tokenDisplay');
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentToken = data.token;
+                    output.className = 'output success';
+                    output.textContent = `✅ Authentication successful\n\n${data.message}`;
+                    
+                    tokenDisplay.className = 'token-display';
+                    tokenDisplay.innerHTML = `<strong>Session Token:</strong><br>${data.token}<br><br><small>Click to copy</small>`;
+                    tokenDisplay.style.cursor = 'pointer';
+                    tokenDisplay.onclick = () => {
+                        navigator.clipboard.writeText(data.token);
+                        alert('Token copied to clipboard!');
+                    };
+                    
+                    // Auto-fill verify section
+                    document.getElementById('tokenToVerify').value = data.token;
+                } else {
+                    output.className = 'output error';
+                    output.textContent = `❌ Authentication failed: ${data.error}`;
+                }
+                
+                output.classList.remove('hidden');
+                tokenDisplay.classList.remove('hidden');
+            } catch (error) {
+                output.className = 'output error';
+                output.textContent = `❌ Network error: ${error.message}`;
+                output.classList.remove('hidden');
+            }
+        }
+
+        async function verifyToken() {
+            const token = document.getElementById('tokenToVerify').value;
+            const output = document.getElementById('verifyOutput');
+
+            if (!token) {
+                output.className = 'output error';
+                output.textContent = '❌ Please enter a token';
+                output.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ token })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    output.className = 'output success';
+                    output.textContent = `✅ Token decoded successfully\n\nHeader:\n${JSON.stringify(data.header, null, 2)}\n\nPayload:\n${JSON.stringify(data.payload, null, 2)}`;
+                } else {
+                    output.className = 'output error';
+                    output.textContent = `❌ Decoding failed: ${data.error}`;
+                }
+                
+                output.classList.remove('hidden');
+            } catch (error) {
+                output.className = 'output error';
+                output.textContent = `❌ Network error: ${error.message}`;
+                output.classList.remove('hidden');
+            }
+        }
+
+        async function accessAdmin() {
+            const token = document.getElementById('adminToken').value;
+            const output = document.getElementById('adminOutput');
+
+            if (!token) {
+                output.className = 'output error';
+                output.textContent = '❌ Please enter a token';
+                output.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    output.className = 'output success';
+                    output.textContent = `🎉 ${data.message}\n\n🚩 FLAG: ${data.flag}\n\nStatus: ${data.status}`;
+                } else {
+                    output.className = 'output error';
+                    output.textContent = `❌ Access denied: ${data.error}`;
+                }
+                
+                output.classList.remove('hidden');
+            } catch (error) {
+                output.className = 'output error';
+                output.textContent = `❌ Network error: ${error.message}`;
+                output.classList.remove('hidden');
+            }
+        }
+
+
+    </script>
+</body>
+</html>

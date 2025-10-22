@@ -72,13 +72,70 @@ Then visit: http://localhost:8087
 
 ---
 
+### 3. token_time_travel
+**Port**: 8088  
+**Difficulty**: Intermediate  
+**Category**: Web Security / JWT / Cryptography  
+**Flag**: `42BCN{jwt_t1m3_tr4v3l_m4st3r_2024}`
+
+A JWT (JSON Web Token) manipulation challenge focusing on the "none" algorithm vulnerability. Players must understand JWT structure, modify token claims, and exploit cryptographic weaknesses to gain admin access.
+
+**Why AI-Resistant:**
+- Requires hands-on binary data manipulation (base64url encoding)
+- Multi-step process requiring live server interaction
+- Must test and iterate payloads against running service
+- Context-specific knowledge of PyJWT 2.8.0 behavior
+- Encoding details matter (base64url vs base64, padding, trailing dots)
+- No shortcut - must execute complete exploit chain
+
+**Key Learning Points:**
+- JWT structure: header, payload, signature
+- Algorithm confusion attacks and "none" algorithm vulnerability
+- Base64URL encoding/decoding specifics
+- Privilege escalation through token manipulation
+- Why proper signature verification is critical
+- Real-world CVE (CVE-2015-9235) exploitation
+
+**Quick Start:**
+```bash
+cd token_time_travel
+./run.sh
+```
+
+Then visit: http://localhost:8088
+
+**Automated Testing:**
+```bash
+cd token_time_travel
+./test.sh      # Validate challenge is working
+./solve.py     # See reference solution
+```
+
+**See also:**
+- `token_time_travel/README.md` - Quick start guide
+- `token_time_travel/challenge_spec.md` - Comprehensive technical documentation
+- `token_time_travel/hints.md` - 6-level progressive hint system
+- `token_time_travel/writeup.md` - Complete solution walkthrough
+- `token_time_travel/SUMMARY.md` - Challenge overview and analysis
+
+---
+
+## Challenge Comparison
+
+| Challenge | Difficulty | Topic | AI-Resistant Method | Solve Time |
+|-----------|-----------|-------|---------------------|------------|
+| timing_is_everything | Easy | Interactive/Timing | Human timing patterns required | 1-5 min |
+| command_archaeology | Intermediate | Command Injection | Multi-step encoding + Unix knowledge | 15-30 min |
+| token_time_travel | Intermediate | JWT/Cryptography | Hands-on token manipulation | 15-30 min |
+
 ## Design Philosophy
 
 These challenges are designed to be:
-1. **Easy for humans** - Solvable in under 1 minute with basic web knowledge
-2. **Hard for AI** - Require human interaction, intuition, or physical timing
-3. **Educational** - Teach real security concepts
-4. **Fun** - Interactive and engaging, not just code analysis
+1. **Educational** - Teach real security concepts and vulnerabilities
+2. **AI-resistant** - Require human interaction, hands-on manipulation, or creative problem-solving
+3. **Practical** - Based on real-world CVEs and security issues
+4. **Progressive** - Include hint systems to support learning
+5. **Well-documented** - Comprehensive specs, writeups, and testing tools
 
 ---
 

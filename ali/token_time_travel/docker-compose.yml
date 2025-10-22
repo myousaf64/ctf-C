@@ -1,0 +1,15 @@
+services:
+  token_time_travel:
+    build: .
+    container_name: token_time_travel
+    ports:
+      - "8088:8088"
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8088/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
