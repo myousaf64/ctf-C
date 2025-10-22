@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timing Challenge - CTF</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Timing is Everything</h1>
+        <p class="subtitle">Can you follow the pattern with perfect timing?</p>
+        
+        <div id="instructions" class="instructions">
+            <h2>Instructions:</h2>
+            <ol>
+                <li>Press "Start Challenge" to begin</li>
+                <li>Watch the boxes flash in sequence</li>
+                <li>After the pattern completes, click the boxes in the same order</li>
+                <li>Keep a <strong>human-like rhythm</strong> (not too fast, not too slow)</li>
+                <li>Press "Submit" when done</li>
+            </ol>
+        </div>
+
+        <div id="game-area" style="display: none;">
+            <div id="status" class="status">Ready to start...</div>
+            
+            <div class="color-grid">
+                <div class="color-box red" data-color="red">
+                    <span class="color-label">Red</span>
+                </div>
+                <div class="color-box blue" data-color="blue">
+                    <span class="color-label">Blue</span>
+                </div>
+                <div class="color-box green" data-color="green">
+                    <span class="color-label">Green</span>
+                </div>
+                <div class="color-box yellow" data-color="yellow">
+                    <span class="color-label">Yellow</span>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button id="submit-btn" class="btn btn-primary" disabled>Submit Sequence</button>
+                <button id="reset-btn" class="btn btn-secondary">Reset</button>
+            </div>
+        </div>
+
+        <button id="start-btn" class="btn btn-success">Start Challenge</button>
+
+        <div id="result" class="result"></div>
+        
+        <div class="hint-box">
+            <p><strong>Hint:</strong> Bots are too fast and inconsistent. Be human! ⏱️</p>
+        </div>
+    </div>
+
+    <script>
+        let clickCount = 0;
+        let sequenceStarted = false;
+        let patternShown = false;
+
+        const statusEl = document.getElementById('status');
+        const resultEl = document.getElementById('result');
+        const gameArea = document.getElementById('game-area');
+        const instructions = document.getElementById('instructions');
+        const startBtn = document.getElementById('start-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const colorBoxes = document.querySelectorAll('.color-box');
+
+        async function showPattern() {
+            const pattern = ['red', 'blue', 'green', 'yellow'];
+            statusEl.textContent = 'Watch carefully!';
+            statusEl.className = 'status';
+            
+            // Disable clicking during pattern display
+            colorBoxes.forEach(box => box.classList.add('disabled'));
+            
+            for (let i = 0; i < pattern.length; i++) {
+                await new Promise(resolve => setTimeout(resolve, 800));
+                const box = document.querySelector(`[data-color="${pattern[i]}"]`);
+                box.classList.add('flash');
+                await new Promise(resolve => setTimeout(resolve, 600));
+                box.classList.remove('flash');
+            }
+            
+            await new Promise(resolve => setTimeout(resolve, 500));
+            statusEl.textContent = 'Now repeat the pattern! Click in order...';
+            statusEl.className = 'status info';
+            
+            // Enable clicking after pattern
+            colorBoxes.forEach(box => box.classList.remove('disabled'));
+            patternShown = true;
+        }
+
+        startBtn.addEventListener('click', async () => {
+            const response = await fetch('/start', { method: 'POST' });
+            const data = await response.json();
+            
+            if (response.ok) {
+                instructions.style.display = 'none';
+                gameArea.style.display = 'block';
+                startBtn.style.display = 'none';
+                resultEl.textContent = '';
+                resultEl.className = 'result';
+                clickCount = 0;
+                sequenceStarted = true;
+                patternShown = false;
+                
+                await showPattern();
+            }
+        });
+
+        colorBoxes.forEach(box => {
+            box.addEventListener('click', async () => {
+                if (!sequenceStarted || !patternShown || box.classList.contains('disabled')) return;
+                
+                const color = box.dataset.color;
+                clickCount++;
+                
+                box.classList.add('clicked');
+                setTimeout(() => box.classList.remove('clicked'), 200);
+                
+                const response = await fetch(`/click/${color}`, { method: 'POST' });
+                
+                if (response.ok) {
+                    statusEl.textContent = `Clicks: ${clickCount}/4`;
+                    if (clickCount >= 4) {
+                        submitBtn.disabled = false;
+                        statusEl.textContent = 'All clicks registered! Press Submit.';
+                        statusEl.className = 'status success';
+                    }
+                }
+            });
+        });
+
+        submitBtn.addEventListener('click', async () => {
+            submitBtn.disabled = true;
+            statusEl.textContent = 'Verifying...';
+            
+            const response = await fetch('/verify', { method: 'POST' });
+            const data = await response.json();
+            
+            if (response.ok) {
+                resultEl.textContent = `🎉 ${data.message}\n\nFlag: ${data.flag}`;
+                resultEl.className = 'result success';
+                statusEl.textContent = 'Challenge completed!';
+                statusEl.className = 'status success';
+                colorBoxes.forEach(box => box.classList.add('disabled'));
+            } else {
+                resultEl.textContent = `❌ ${data.error}\n\n💡 ${data.hint || ''}`;
+                resultEl.className = 'result error';
+                statusEl.textContent = 'Try again!';
+                statusEl.className = 'status error';
+            }
+        });
+
+        resetBtn.addEventListener('click', async () => {
+            await fetch('/reset', { method: 'POST' });
+            location.reload();
+        });
+    </script>
+</body>
+</html>
