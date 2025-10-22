@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="navbar">
+            <div class="nav-brand">Admin Action Portal</div>
+            <div class="nav-user">
+                <span class="user-info">
+                    {% if user.role == "admin" %}👑{% else %}👤{% endif %} {{ user.username }}
+                    <span class="role-badge {{ user.role }}">{{ user.role }}</span>
+                </span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </nav>
+        
+        <div class="content">
+            <h1>Welcome, {{ user.username }}!</h1>
+            
+            <div class="info-card">
+                <h2>📊 Your Account</h2>
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Role:</strong> {{ user.role }}</p>
+            </div>
+            
+            <div class="actions-card">
+                <h3>Quick Actions</h3>
+                <a href="/profile" class="action-btn">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

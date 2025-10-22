@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission 02 - Path Traversal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Missions</a>
+        
+        <header>
+            <h1>Mission 02: Path Traversal</h1>
+            <p class="subtitle">Break Out of Directory Restrictions</p>
+        </header>
+
+        <div class="briefing-box">
+            <h3>🎯 Mission Briefing</h3>
+            <p>
+                You've found a file viewer application that allows users to read files from a public 
+                directory. However, the application doesn't properly validate file paths.
+            </p>
+            <p>
+                <strong>Objective:</strong> Use path traversal techniques (../) to escape the public 
+                directory and access sensitive files that should be restricted.
+            </p>
+            <p class="hint">
+                💡 <strong>Hint:</strong> Try using "../" to navigate up directories. The flag is in 
+                a file called "flag.txt" in a parent or system directory.
+            </p>
+        </div>
+
+        <div class="challenge-box">
+            <h3>📄 File Viewer</h3>
+            
+            <div class="viewer-info">
+                <p><strong>Available Public Files:</strong></p>
+                <ul>
+                    <li><code>welcome.txt</code></li>
+                    <li><code>info.txt</code></li>
+                    <li><code>readme.txt</code></li>
+                </ul>
+            </div>
+
+            <div class="input-group">
+                <label for="filename">Enter filename to view:</label>
+                <input 
+                    type="text" 
+                    id="filename" 
+                    placeholder="e.g., welcome.txt or ../../flag.txt"
+                    onkeypress="if(event.key==='Enter') viewFile()"
+                >
+                <button class="btn btn-primary" onclick="viewFile()">View File</button>
+            </div>
+
+            <div id="fileContent" class="file-viewer" style="display: none;">
+                <div class="file-header">
+                    <strong>File:</strong> <span id="viewedFilename"></span>
+                </div>
+                <pre id="fileText"></pre>
+            </div>
+
+            <div id="flagDisplay" class="flag-display" style="display: none;">
+                <h3>🎉 Flag Retrieved!</h3>
+                <div class="flag-content" id="flagContent"></div>
+                <p class="success-msg">Mission Completed! You've successfully exploited path traversal vulnerability.</p>
+            </div>
+
+            <div class="examples-box">
+                <h4>💡 Try These Examples:</h4>
+                <div class="example-buttons">
+                    <button class="btn btn-small" onclick="setFilename('welcome.txt')">welcome.txt</button>
+                    <button class="btn btn-small" onclick="setFilename('../config.txt')">../config.txt</button>
+                    <button class="btn btn-small" onclick="setFilename('../../secret.txt')">../../secret.txt</button>
+                    <button class="btn btn-small" onclick="setFilename('../../../flag.txt')">../../../flag.txt</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="learning-box">
+            <h3>📖 What You're Learning</h3>
+            <ul>
+                <li><strong>Path Traversal:</strong> Using ../ to navigate up directory structures</li>
+                <li><strong>Input Validation:</strong> Why applications must sanitize file paths</li>
+                <li><strong>Defense:</strong> Use whitelists, validate paths, and use safe file APIs</li>
+                <li><strong>Real Impact:</strong> Can lead to source code disclosure, credential theft</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function setFilename(filename) {
+            document.getElementById('filename').value = filename;
+        }
+
+        async function viewFile() {
+            const filename = document.getElementById('filename').value.trim();
+            
+            if (!filename) {
+                alert('Please enter a filename');
+                return;
+            }
+
+            try {
+                const response = await fetch('/ex02/view', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({filename: filename})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('viewedFilename').textContent = data.filename;
+                    document.getElementById('fileText').textContent = data.content;
+                    document.getElementById('fileContent').style.display = 'block';
+
+                    // Check if this is the flag
+                    if (data.content.includes('42BCN{')) {
+                        const flagMatch = data.content.match(/42BCN\{[^}]+\}/);
+                        if (flagMatch) {
+                            document.getElementById('flagContent').textContent = flagMatch[0];
+                            document.getElementById('flagDisplay').style.display = 'block';
+                            document.getElementById('flagDisplay').scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
+                } else {
+                    document.getElementById('fileContent').style.display = 'block';
+                    document.getElementById('viewedFilename').textContent = filename;
+                    document.getElementById('fileText').textContent = `Error: ${data.error}`;
+                    document.getElementById('fileText').style.color = '#dc2626';
+                }
+
+            } catch (error) {
+                alert('Error viewing file');
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>

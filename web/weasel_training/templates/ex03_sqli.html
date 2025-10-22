@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission 03 - SQL Injection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Missions</a>
+        
+        <header>
+            <h1>Mission 03: SQL Injection</h1>
+            <p class="subtitle">Bypass Authentication with SQLi</p>
+        </header>
+
+        <div class="briefing-box">
+            <h3>🎯 Mission Briefing</h3>
+            <p>
+                You've discovered an admin portal with a vulnerable login form. The application constructs 
+                SQL queries using unsanitized user input.
+            </p>
+            <p>
+                <strong>Objective:</strong> Use SQL injection to bypass the authentication and gain admin 
+                access without knowing the actual password.
+            </p>
+            <p class="hint">
+                💡 <strong>Hint:</strong> The login query looks like: 
+                <code>SELECT * FROM users WHERE username='...' AND password='...'</code>
+                <br>Think about how you can manipulate this query to always return true.
+            </p>
+        </div>
+
+        <div class="challenge-box">
+            <h3>🔐 Admin Login Portal</h3>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        placeholder="Enter username"
+                        onkeypress="if(event.key==='Enter') document.getElementById('password').focus()"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        placeholder="Enter password"
+                        onkeypress="if(event.key==='Enter') attemptLogin()"
+                    >
+                </div>
+
+                <button class="btn btn-primary btn-large" onclick="attemptLogin()">
+                    Login
+                </button>
+
+                <div class="form-footer">
+                    <button class="btn btn-link" onclick="showHints()">Show Hints</button>
+                </div>
+            </div>
+
+            <div id="loginResult" class="login-result" style="display: none;">
+                <!-- Login result will appear here -->
+            </div>
+
+            <div id="flagDisplay" class="flag-display" style="display: none;">
+                <h3>🎉 Authentication Bypassed!</h3>
+                <div class="flag-content" id="flagContent"></div>
+                <p class="success-msg">Mission Completed! You've successfully performed SQL injection to bypass authentication.</p>
+                <div class="query-display">
+                    <strong>Vulnerable Query:</strong>
+                    <pre id="sqlQuery"></pre>
+                </div>
+            </div>
+
+            <div id="hintsBox" class="hints-box" style="display: none;">
+                <h4>💡 SQL Injection Hints</h4>
+                <ol>
+                    <li>The application doesn't sanitize your input before inserting it into the SQL query</li>
+                    <li>Try adding a single quote (') to see if you can break the query</li>
+                    <li>Classic SQLi payload: <code>' OR '1'='1</code></li>
+                    <li>This works because it makes the WHERE clause always true</li>
+                    <li>Try it in the username field and use any password</li>
+                    <li>Alternative payloads: <code>' OR 1=1--</code> or <code>admin'--</code></li>
+                </ol>
+                <button class="btn btn-small" onclick="setCredentials()" style="margin-top: 10px;">
+                    Auto-fill SQLi Payload
+                </button>
+            </div>
+        </div>
+
+        <div class="learning-box">
+            <h3>📖 What You're Learning</h3>
+            <ul>
+                <li><strong>SQL Injection:</strong> Manipulating SQL queries through user input</li>
+                <li><strong>Authentication Bypass:</strong> Using SQLi to log in without valid credentials</li>
+                <li><strong>Query Construction:</strong> Understanding how concatenated SQL is vulnerable</li>
+                <li><strong>Defense:</strong> Always use parameterized queries (prepared statements)</li>
+                <li><strong>OWASP Top 10:</strong> SQLi is one of the most critical web vulnerabilities</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function showHints() {
+            const hintsBox = document.getElementById('hintsBox');
+            hintsBox.style.display = hintsBox.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function setCredentials() {
+            document.getElementById('username').value = "' OR '1'='1";
+            document.getElementById('password').value = "anything";
+        }
+
+        async function attemptLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showResult('error', 'Please enter both username and password');
+                return;
+            }
+
+            try {
+                const response = await fetch('/ex03/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: username, password: password})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    if (data.flag) {
+                        // SQL Injection successful!
+                        document.getElementById('flagContent').textContent = data.flag;
+                        document.getElementById('sqlQuery').textContent = data.query;
+                        document.getElementById('flagDisplay').style.display = 'block';
+                        document.getElementById('flagDisplay').scrollIntoView({ behavior: 'smooth' });
+                        showResult('success', data.message);
+                    } else {
+                        // Legitimate login (not the goal)
+                        showResult('info', `${data.message} (But you need admin access via SQLi!)`);
+                    }
+                } else {
+                    showResult('error', data.error, data.hint);
+                }
+
+            } catch (error) {
+                showResult('error', 'Connection error');
+                console.error(error);
+            }
+        }
+
+        function showResult(type, message, hint = null) {
+            const resultDiv = document.getElementById('loginResult');
+            resultDiv.className = `login-result ${type}`;
+            
+            let html = `<p><strong>${message}</strong></p>`;
+            if (hint) {
+                html += `<p class="hint-text">${hint}</p>`;
+            }
+            
+            resultDiv.innerHTML = html;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

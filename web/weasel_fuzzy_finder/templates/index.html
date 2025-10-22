@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechCorp - Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏢 TechCorp Industries</h1>
+            <p class="subtitle">Innovation Through Technology</p>
+        </header>
+
+        <nav class="navigation">
+            <a href="/" class="nav-link active">Home</a>
+            <a href="/about" class="nav-link">About</a>
+            <a href="/products" class="nav-link">Products</a>
+            <a href="/services" class="nav-link">Services</a>
+            <a href="/contact" class="nav-link">Contact</a>
+        </nav>
+
+        <div class="content-box">
+            <h2>Welcome to TechCorp</h2>
+            <p>We are a leading technology company providing innovative solutions to businesses worldwide.</p>
+            <p>Browse our website to learn more about our products and services.</p>
+        </div>
+
+        <div class="challenge-hint">
+            <h3>🔍 Challenge Objective</h3>
+            <p>This website has more pages than what's visible in the navigation menu. Some pages aren't linked anywhere!</p>
+            <p><strong>Your mission:</strong> Discover the hidden directory and retrieve the flag.</p>
+            
+            <div class="hint-box">
+                <h4>💡 Hints</h4>
+                <ul>
+                    <li>Not all pages are linked in the navigation</li>
+                    <li>Try common directory names manually or use a wordlist</li>
+                    <li>Look for directories related to: backups, archives, admin, old content</li>
+                    <li>Tools like dirb, gobuster, or ffuf can help automate this</li>
+                    <li>Try variations: admin, backup, archive, old, test, dev, etc.</li>
+                </ul>
+            </div>
+
+            <div class="manual-test">
+                <h4>🛠️ Manual Testing</h4>
+                <p>Try visiting paths like:</p>
+                <div class="example-urls">
+                    <code>/admin</code>
+                    <code>/backup</code>
+                    <code>/archive</code>
+                    <code>/old</code>
+                    <code>/test</code>
+                </div>
+                <p class="small-hint">Think about archived or old projects from previous years...</p>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>What is Directory Fuzzing?</h3>
+            <p>
+                Directory fuzzing (or enumeration) is a technique where you systematically test 
+                different directory and file names to discover hidden or unlinked content on a web server.
+            </p>
+            <p>
+                Common tools include <strong>dirb</strong>, <strong>gobuster</strong>, and <strong>ffuf</strong>.
+            </p>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 TechCorp Industries | CTF Challenge</p>
+    </footer>
+</body>
+</html>

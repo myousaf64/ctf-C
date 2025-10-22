@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  weasel_directory_exposed:
+    build: .
+    ports:
+      - "3400:3400"
+    container_name: weasel_directory_exposed
+    restart: unless-stopped

@@ -1,0 +1,8 @@
+version: '3.8'
+
+services:
+  weasel_admin_action:
+    build: .
+    ports:
+      - "3406:3406"
+    restart: unless-stopped

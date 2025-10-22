@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Invoice Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-container">
+            <h1>🧾 Invoice Portal</h1>
+            <p class="subtitle">Access Your Billing Information</p>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                
+                <button type="submit" class="btn-primary">Login</button>
+                
+                <div id="loginError" class="error-msg" style="display: none;"></div>
+            </form>
+            
+            <div class="test-accounts">
+                <h3>Test Accounts</h3>
+                <div class="account-grid">
+                    <div class="account-card" onclick="fillLogin('john_doe', 'password123')">
+                        <strong>john_doe</strong>
+                        <small>Regular User</small>
+                    </div>
+                    <div class="account-card" onclick="fillLogin('jane_smith', 'password456')">
+                        <strong>jane_smith</strong>
+                        <small>Regular User</small>
+                    </div>
+                </div>
+                <p class="hint-text">💡 There's also an admin account... but you don't have those credentials.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function fillLogin(username, password) {
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    window.location.href = data.redirect;
+                } else {
+                    errorDiv.textContent = data.error;
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Login failed';
+                errorDiv.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

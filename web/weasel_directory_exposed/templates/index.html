@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Server - Directory Browser</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📁 Corporate File Server</h1>
+            <p class="subtitle">Internal Document Repository</p>
+        </header>
+
+        <div class="info-box">
+            <p>⚠️ <strong>Notice:</strong> Directory listing is enabled for administrative purposes.</p>
+            <p>Browse the file system to locate documents and resources.</p>
+        </div>
+
+        <div class="browser-container">
+            <div class="path-bar">
+                <span class="path-label">Current Path:</span>
+                <span class="path-value" id="currentPath">/</span>
+            </div>
+
+            <div class="file-table">
+                <div class="table-header">
+                    <div class="col-name">Name</div>
+                    <div class="col-type">Type</div>
+                    <div class="col-size">Size</div>
+                    <div class="col-modified">Modified</div>
+                </div>
+                <div id="fileList" class="table-body">
+                    <!-- Files will be loaded here -->
+                </div>
+            </div>
+
+            <div id="fileViewer" class="file-viewer" style="display: none;">
+                <div class="viewer-header">
+                    <span id="viewerTitle">File Content</span>
+                    <button onclick="closeViewer()" class="close-btn">✕</button>
+                </div>
+                <pre id="fileContent"></pre>
+            </div>
+        </div>
+
+        <div class="hint-box">
+            <h3>💡 Hint</h3>
+            <p>Explore all directories. Sometimes administrators hide sensitive files in directories they think users won't find...</p>
+        </div>
+    </div>
+
+    <script>
+        let currentPath = '/';
+
+        async function loadDirectory(path) {
+            currentPath = path;
+            document.getElementById('currentPath').textContent = path;
+            
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '<div class="loading">Loading directory...</div>';
+
+            try {
+                const endpoint = path === '/' ? '/api/files' : `/api/files${path}`;
+                const response = await fetch(endpoint);
+                const data = await response.json();
+
+                fileList.innerHTML = '';
+
+                if (path !== '/') {
+                    const backRow = createFileRow({
+                        name: '..',
+                        type: 'parent',
+                        size: '-',
+                        modified: '-'
+                    });
+                    fileList.appendChild(backRow);
+                }
+
+                data.files.forEach(file => {
+                    const row = createFileRow(file);
+                    fileList.appendChild(row);
+                });
+
+            } catch (error) {
+                fileList.innerHTML = '<div class="error">Error loading directory</div>';
+                console.error(error);
+            }
+        }
+
+        function createFileRow(file) {
+            const row = document.createElement('div');
+            row.className = 'table-row';
+
+            if (file.type === 'directory' || file.type === 'parent') {
+                row.classList.add('clickable');
+                row.onclick = () => {
+                    if (file.type === 'parent') {
+                        const parentPath = currentPath.substring(0, currentPath.lastIndexOf('/')) || '/';
+                        loadDirectory(parentPath);
+                    } else {
+                        loadDirectory(currentPath === '/' ? `/${file.name}` : `${currentPath}/${file.name}`);
+                    }
+                };
+            } else if (file.name.endsWith('.txt')) {
+                row.classList.add('clickable');
+                row.onclick = () => viewFile(file.name);
+            }
+
+            const icon = file.type === 'directory' ? '📁' : 
+                        file.type === 'parent' ? '⬆️' : '📄';
+
+            const nameCol = document.createElement('div');
+            nameCol.className = 'col-name';
+            nameCol.innerHTML = `${icon} <span>${file.name}</span>`;
+
+            const typeCol = document.createElement('div');
+            typeCol.className = 'col-type';
+            typeCol.textContent = file.type === 'parent' ? 'Parent Directory' : 
+                                 file.type === 'directory' ? 'Directory' : 'File';
+
+            const sizeCol = document.createElement('div');
+            sizeCol.className = 'col-size';
+            sizeCol.textContent = file.size;
+
+            const modifiedCol = document.createElement('div');
+            modifiedCol.className = 'col-modified';
+            modifiedCol.textContent = file.modified;
+
+            row.appendChild(nameCol);
+            row.appendChild(typeCol);
+            row.appendChild(sizeCol);
+            row.appendChild(modifiedCol);
+
+            return row;
+        }
+
+        async function viewFile(filename) {
+            const filePath = `${currentPath}/${filename}`;
+            const endpoint = `/api/files${filePath}`;
+
+            try {
+                const response = await fetch(endpoint);
+                const content = await response.text();
+
+                document.getElementById('viewerTitle').textContent = filename;
+                document.getElementById('fileContent').textContent = content;
+                document.getElementById('fileViewer').style.display = 'block';
+
+            } catch (error) {
+                alert('Error loading file');
+                console.error(error);
+            }
+        }
+
+        function closeViewer() {
+            document.getElementById('fileViewer').style.display = 'none';
+        }
+
+        // Load root directory on page load
+        loadDirectory('/');
+    </script>
+</body>
+</html>

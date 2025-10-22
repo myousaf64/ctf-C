@@ -1,0 +1,94 @@
+# Weasel Directory Exposed - Writeup
+
+## Challenge Overview
+A corporate file server has directory listing enabled, exposing the entire file structure to anyone who visits.
+
+## Vulnerability
+Directory listing misconfiguration - the web server allows users to browse directories and see all files.
+
+## Solution
+
+### Step 1: Access the Challenge
+Navigate to http://localhost:3400
+
+### Step 2: Explore the Root Directory
+You'll see several files and directories:
+- index.html
+- about.html
+- contact.html
+- assets/
+- uploads/
+- .backup/
+
+### Step 3: Notice the Hidden Directory
+The `.backup` directory looks suspicious - hidden directories (starting with .) often contain sensitive data.
+
+### Step 4: Browse to .backup
+Click on the `.backup` directory to explore its contents.
+
+### Step 5: Find the Flag
+Inside `.backup/`, you'll find:
+- config.old
+- database.sql.bak
+- credentials.txt
+- flag.txt
+
+### Step 6: Retrieve the Flag
+Click on `flag.txt` to view its contents.
+
+## Flag
+```
+42BCN{directory_listing_exposes_secrets}
+```
+
+## Why This Works
+
+The web server has directory listing enabled, which means:
+1. Users can browse the directory structure
+2. All files and folders are visible
+3. Even "hidden" directories (starting with .) are accessible
+4. No authentication is required
+
+## Real-World Impact
+
+Directory listing vulnerabilities can expose:
+- Backup files containing sensitive data
+- Configuration files with credentials
+- Source code
+- Database dumps
+- Internal documentation
+- User uploads
+
+## Prevention
+
+### Apache
+```apache
+<Directory /var/www/html>
+    Options -Indexes
+</Directory>
+```
+
+### Nginx
+```nginx
+location / {
+    autoindex off;
+}
+```
+
+### Flask/Python
+Don't implement directory browsing endpoints in production!
+
+### General Best Practices
+1. Disable directory listing on production servers
+2. Don't store sensitive files in web-accessible directories
+3. Use proper access controls
+4. Implement authentication for administrative areas
+5. Regular security audits
+
+## Additional Notes
+
+This is one of the most common misconfigurations in web applications. Always:
+- Test your web server configuration
+- Use security scanners to detect exposed directories
+- Follow the principle of least privilege
+- Never rely on "security through obscurity"

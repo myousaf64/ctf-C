@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  weasel_fuzzy_finder:
+    build: .
+    ports:
+      - "3401:3401"
+    container_name: weasel_fuzzy_finder
+    restart: unless-stopped

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission 01 - Directory Fuzzing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Missions</a>
+        
+        <header>
+            <h1>Mission 01: Directory Fuzzing</h1>
+            <p class="subtitle">Discover Hidden Paths Through Enumeration</p>
+        </header>
+
+        <div class="briefing-box">
+            <h3>🎯 Mission Briefing</h3>
+            <p>
+                Intelligence suggests there's a hidden directory on this server that contains sensitive 
+                information. The directory isn't linked anywhere, but it exists.
+            </p>
+            <p>
+                <strong>Objective:</strong> Use directory enumeration (fuzzing) to discover the hidden 
+                path and retrieve the flag.
+            </p>
+            <p class="hint">
+                💡 <strong>Hint:</strong> Try common directory names like "admin", "backup", "secret", etc. 
+                The fuzzer will test each word and report which ones exist.
+            </p>
+        </div>
+
+        <div class="challenge-box">
+            <h3>🔍 Directory Fuzzer</h3>
+            
+            <div class="fuzzer-controls">
+                <button id="startFuzz" class="btn btn-primary" onclick="startFuzzing()">
+                    Start Fuzzing
+                </button>
+                <button id="stopFuzz" class="btn btn-secondary" onclick="stopFuzzing()" disabled>
+                    Stop
+                </button>
+                <button class="btn btn-secondary" onclick="resetFuzzer()">
+                    Reset
+                </button>
+            </div>
+
+            <div class="fuzzer-stats">
+                <div class="stat">
+                    <span class="stat-label">Tested:</span>
+                    <span id="testedCount">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Found:</span>
+                    <span id="foundCount">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Current:</span>
+                    <span id="currentWord">-</span>
+                </div>
+            </div>
+
+            <div id="results" class="fuzzer-results">
+                <!-- Results will appear here -->
+            </div>
+
+            <div id="hiddenDir" class="hidden-directory" style="display: none;">
+                <h3>🎉 Hidden Directory Found!</h3>
+                <p>Path: <code id="hiddenPath"></code></p>
+                <div class="file-list">
+                    <div class="file-item" onclick="retrieveFlag()">
+                        <span class="file-name">📄 flag.txt</span>
+                        <span class="file-action">Click to retrieve →</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="flagDisplay" class="flag-display" style="display: none;">
+                <h3>🎉 Flag Retrieved!</h3>
+                <div class="flag-content" id="flagContent"></div>
+                <p class="success-msg">Mission Completed! You've successfully enumerated and found the hidden directory.</p>
+            </div>
+        </div>
+
+        <div class="learning-box">
+            <h3>📖 What You're Learning</h3>
+            <ul>
+                <li><strong>Directory Enumeration:</strong> Systematically testing for hidden paths</li>
+                <li><strong>Wordlists:</strong> Using common directory names to discover content</li>
+                <li><strong>HTTP Status Codes:</strong> 200 (found) vs 404 (not found)</li>
+                <li><strong>Tools:</strong> Real-world tools like dirb, gobuster, and ffuf automate this</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const wordlist = [
+            'admin', 'backup', 'test', 'dev', 'api', 'config',
+            'uploads', 'images', 'css', 'js', 'login', 'dashboard',
+            'private', 'secret', 'hidden', 'temp', 'old', 'secret_backup'
+        ];
+
+        let fuzzing = false;
+        let currentIndex = 0;
+        let foundPaths = [];
+
+        async function startFuzzing() {
+            fuzzing = true;
+            currentIndex = 0;
+            foundPaths = [];
+            
+            document.getElementById('startFuzz').disabled = true;
+            document.getElementById('stopFuzz').disabled = false;
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('hiddenDir').style.display = 'none';
+
+            await fuzzNextWord();
+        }
+
+        function stopFuzzing() {
+            fuzzing = false;
+            document.getElementById('startFuzz').disabled = false;
+            document.getElementById('stopFuzz').disabled = true;
+            document.getElementById('currentWord').textContent = '-';
+        }
+
+        function resetFuzzer() {
+            stopFuzzing();
+            currentIndex = 0;
+            foundPaths = [];
+            document.getElementById('testedCount').textContent = '0';
+            document.getElementById('foundCount').textContent = '0';
+            document.getElementById('currentWord').textContent = '-';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('hiddenDir').style.display = 'none';
+            document.getElementById('flagDisplay').style.display = 'none';
+        }
+
+        async function fuzzNextWord() {
+            if (!fuzzing || currentIndex >= wordlist.length) {
+                stopFuzzing();
+                return;
+            }
+
+            const word = wordlist[currentIndex];
+            document.getElementById('currentWord').textContent = word;
+
+            try {
+                const response = await fetch('/ex01/fuzz', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({word: word})
+                });
+
+                const data = await response.json();
+                
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'fuzz-result';
+                
+                if (data.status === 'found') {
+                    resultDiv.classList.add('found');
+                    resultDiv.innerHTML = `
+                        <span class="result-path">/ex01/${word}</span>
+                        <span class="result-status status-200">200 OK</span>
+                    `;
+                    foundPaths.push(word);
+                    document.getElementById('foundCount').textContent = foundPaths.length;
+                    
+                    // Show hidden directory
+                    document.getElementById('hiddenPath').textContent = `/ex01/${word}`;
+                    document.getElementById('hiddenDir').style.display = 'block';
+                    document.getElementById('hiddenDir').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    resultDiv.classList.add('not-found');
+                    resultDiv.innerHTML = `
+                        <span class="result-path">/ex01/${word}</span>
+                        <span class="result-status status-404">404 Not Found</span>
+                    `;
+                }
+
+                document.getElementById('results').appendChild(resultDiv);
+                document.getElementById('results').scrollTop = document.getElementById('results').scrollHeight;
+
+            } catch (error) {
+                console.error('Fuzzing error:', error);
+            }
+
+            currentIndex++;
+            document.getElementById('testedCount').textContent = currentIndex;
+
+            // Continue fuzzing with delay
+            setTimeout(fuzzNextWord, 300);
+        }
+
+        async function retrieveFlag() {
+            try {
+                const response = await fetch('/ex01/secret_backup/flag.txt');
+                const flag = await response.text();
+
+                document.getElementById('flagContent').textContent = flag;
+                document.getElementById('flagDisplay').style.display = 'block';
+                document.getElementById('flagDisplay').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                alert('Error retrieving flag');
+            }
+        }
+    </script>
+</body>
+</html>

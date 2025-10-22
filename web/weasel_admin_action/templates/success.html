@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSRF Success!</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="navbar success-navbar">
+            <div class="nav-brand">🎉 CSRF Attack Successful!</div>
+            <div class="nav-user">
+                <a href="/dashboard" class="back-btn">← Dashboard</a>
+            </div>
+        </nav>
+        
+        <div class="content">
+            <h1>🏴 FLAG CAPTURED!</h1>
+            
+            <div class="success-card">
+                <h2>🏴 FLAG CAPTURED!</h2>
+                <div class="flag-display">
+                    {{ flag }}
+                </div>
+                <p class="congrats">You successfully exploited a Cross-Site Request Forgery (CSRF) vulnerability!</p>
+                <p>The admin's email was changed to: <strong>{{ new_email }}</strong></p>
+            </div>
+            
+            <div class="actions">
+                <a href="/dashboard" class="action-btn">Return to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

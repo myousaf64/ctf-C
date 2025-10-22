@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weasel Training - Web Security Missions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔒 Weasel Training Center</h1>
+            <p class="subtitle">Master Web Security Through Interactive Missions</p>
+        </header>
+
+        <div class="intro-box">
+            <h2>Welcome, Security Trainee!</h2>
+            <p>
+                You've been selected for the elite Weasel security training program. 
+                Complete all four missions to prove your skills in web application security.
+            </p>
+            <p class="warning">
+                ⚠️ <strong>Training Environment:</strong> These vulnerabilities are intentional for educational purposes. 
+                Never attempt these techniques on real systems without authorization.
+            </p>
+        </div>
+
+        <div class="missions-grid">
+            <!-- Mission 00: Directory Listing -->
+            <div class="mission-card">
+                <div class="mission-header">
+                    <span class="mission-number">00</span>
+                    <h3>Directory Listing</h3>
+                </div>
+                <div class="mission-content">
+                    <p class="mission-desc">
+                        A file server has directory listing enabled. Navigate through the exposed 
+                        directories to find sensitive files.
+                    </p>
+                    <div class="mission-meta">
+                        <span class="difficulty easy">Easy</span>
+                        <span class="category">Misconfiguration</span>
+                    </div>
+                    <a href="/ex00" class="btn btn-primary">Start Mission</a>
+                </div>
+            </div>
+
+            <!-- Mission 01: Fuzzing -->
+            <div class="mission-card">
+                <div class="mission-header">
+                    <span class="mission-number">01</span>
+                    <h3>Directory Fuzzing</h3>
+                </div>
+                <div class="mission-content">
+                    <p class="mission-desc">
+                        Use directory enumeration techniques to discover hidden paths that aren't 
+                        linked anywhere on the site.
+                    </p>
+                    <div class="mission-meta">
+                        <span class="difficulty easy">Easy</span>
+                        <span class="category">Enumeration</span>
+                    </div>
+                    <a href="/ex01" class="btn btn-primary">Start Mission</a>
+                </div>
+            </div>
+
+            <!-- Mission 02: Path Traversal -->
+            <div class="mission-card">
+                <div class="mission-header">
+                    <span class="mission-number">02</span>
+                    <h3>Path Traversal</h3>
+                </div>
+                <div class="mission-content">
+                    <p class="mission-desc">
+                        Exploit a file viewer application that doesn't properly validate file paths. 
+                        Access files outside the intended directory.
+                    </p>
+                    <div class="mission-meta">
+                        <span class="difficulty medium">Medium</span>
+                        <span class="category">Injection</span>
+                    </div>
+                    <a href="/ex02" class="btn btn-primary">Start Mission</a>
+                </div>
+            </div>
+
+            <!-- Mission 03: SQL Injection -->
+            <div class="mission-card">
+                <div class="mission-header">
+                    <span class="mission-number">03</span>
+                    <h3>SQL Injection</h3>
+                </div>
+                <div class="mission-content">
+                    <p class="mission-desc">
+                        Bypass authentication on a login portal using SQL injection techniques. 
+                        Gain admin access without valid credentials.
+                    </p>
+                    <div class="mission-meta">
+                        <span class="difficulty medium">Medium</span>
+                        <span class="category">Injection</span>
+                    </div>
+                    <a href="/ex03" class="btn btn-primary">Start Mission</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="learning-resources">
+            <h3>📚 Learning Resources</h3>
+            <ul>
+                <li><strong>Directory Listing:</strong> Understand why exposed directories are dangerous</li>
+                <li><strong>Fuzzing:</strong> Learn systematic enumeration techniques</li>
+                <li><strong>Path Traversal:</strong> Discover how improper input validation leads to file access</li>
+                <li><strong>SQL Injection:</strong> Master the most critical web vulnerability</li>
+            </ul>
+        </div>
+
+        <footer>
+            <p>🛡️ Weasel Security Training Program | Learn. Practice. Secure.</p>
+        </footer>
+    </div>
+</body>
+</html>

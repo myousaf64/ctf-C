@@ -1,0 +1,249 @@
+# Weasel Invoice Viewer - Writeup
+
+## Challenge Overview
+A billing portal with IDOR vulnerability allowing unauthorized access to other users' invoices.
+
+## Vulnerability
+**IDOR (Insecure Direct Object Reference)** - The application authenticates users but doesn't verify authorization when accessing invoices.
+
+## Solution
+
+### Step 1: Login with Regular Account
+1. Visit http://localhost:3404
+2. Login with:
+   - Username: `john_doe`
+   - Password: `password123`
+
+### Step 2: View Your Invoices
+You'll see 2 invoices (IDs #1 and #2)
+
+### Step 3: Observe the Request
+When you click an invoice, observe the request:
+```
+GET /api/invoice/1
+GET /api/invoice/2
+```
+
+The application uses sequential IDs!
+
+### Step 4: Test Authorization
+Try accessing invoice #3:
+```
+GET /api/invoice/3
+```
+
+Success! You can see jane_smith's invoice even though you're logged in as john_doe.
+
+### Step 5: Enumerate Further
+Try other IDs:
+```
+GET /api/invoice/4 → jane_smith's second invoice
+GET /api/invoice/5 → admin's invoice!
+```
+
+### Step 6: Get the Flag
+Access invoice #5 to see the admin's enterprise license invoice containing the flag.
+
+## Flag
+```
+42BCN{broken_access_control_exposes_data}
+```
+
+## Technical Explanation
+
+### Vulnerable Code
+```python
+@app.route("/api/invoice/<int:invoice_id>")
+def view_invoice(invoice_id):
+    if "user_id" not in session:
+        return jsonify({"error": "Not authenticated"}), 401
+    
+    invoice = INVOICES.get(invoice_id)
+    
+    # VULNERABILITY: No authorization check!
+    # Missing: if invoice["user_id"] != session["user_id"]: return 403
+    
+    return jsonify({"invoice": invoice})
+```
+
+The application checks if you're logged in (authentication) but doesn't verify if the invoice belongs to you (authorization).
+
+### Secure Code
+```python
+@app.route("/api/invoice/<int:invoice_id>")
+def view_invoice(invoice_id):
+    if "user_id" not in session:
+        return jsonify({"error": "Not authenticated"}), 401
+    
+    invoice = INVOICES.get(invoice_id)
+    
+    if not invoice:
+        return jsonify({"error": "Invoice not found"}), 404
+    
+    # AUTHORIZATION CHECK
+    if invoice["user_id"] != session["user_id"]:
+        return jsonify({"error": "Access denied"}), 403
+    
+    return jsonify({"invoice": invoice})
+```
+
+## Authentication vs Authorization
+
+| Aspect | Authentication | Authorization |
+|--------|---------------|---------------|
+| Question | Who are you? | What can you do? |
+| Example | Username/password | Can you access this invoice? |
+| This Challenge | ✅ Implemented | ❌ Missing |
+
+## Real-World Examples
+
+### Facebook 2013
+- Could view/edit private photos by guessing photo IDs
+- Impact: Privacy breach
+
+### Uber 2016
+- Could access other riders' trip data via trip UUID
+- Impact: $3 million bug bounty, data exposure
+
+### Instagram
+- Could delete anyone's comments by knowing comment ID
+- Impact: Denial of service
+
+## Finding IDOR Vulnerabilities
+
+### 1. Identify Object References
+Look for parameters that reference objects:
+- `/invoice/123`
+- `/user/456`
+- `/document?id=789`
+- `/api/order/abc-def-ghi`
+
+### 2. Test Different Values
+```
+Original: /invoice/1
+Test: /invoice/2
+Test: /invoice/999
+Test: /invoice/-1
+```
+
+### 3. Check Response
+- **200 OK** → Vulnerable!
+- **403 Forbidden** → Properly secured
+- **404 Not Found** → Object doesn't exist (still enumerate)
+
+### 4. Enumerate Systematically
+```python
+import requests
+
+for i in range(1, 100):
+    r = requests.get(f'http://target.com/api/invoice/{i}',
+                     cookies={'session': 'your_session'})
+    if r.status_code == 200:
+        print(f'Invoice {i}: {r.json()}')
+```
+
+## Types of IDOR
+
+### 1. Direct Reference (This Challenge)
+```
+/api/invoice/5
+```
+
+### 2. Encoded Reference
+```
+/api/invoice/NQ== (base64 of "5")
+```
+
+### 3. UUID Reference
+```
+/api/invoice/550e8400-e29b-41d4-a716-446655440000
+```
+Still vulnerable if predictable or enumerable!
+
+### 4. Multiple Parameters
+```
+/api/invoice?user_id=1&invoice_id=5
+```
+Trusting client-provided user_id
+
+## Prevention Strategies
+
+### 1. Implement Authorization Checks
+```python
+def require_ownership(invoice_id):
+    invoice = get_invoice(invoice_id)
+    if invoice.user_id != current_user.id:
+        abort(403)
+    return invoice
+```
+
+### 2. Use Indirect References
+```python
+# Instead of: /invoice/5
+# Use: /my-invoices/latest
+# Or session-based: /invoice (gets YOUR invoice from session)
+```
+
+### 3. Use UUIDs
+```python
+import uuid
+
+invoice.id = uuid.uuid4()  # Random, hard to guess
+# But STILL check authorization!
+```
+
+### 4. Access Control Lists (ACL)
+```python
+def can_access(user, resource):
+    return resource.user_id == user.id or user.is_admin
+```
+
+### 5. Centralized Authorization
+```python
+@app.route("/api/invoice/<id>")
+@require_auth
+@require_ownership('invoice', 'id')
+def view_invoice(id):
+    # Authorization already checked by decorator
+    return get_invoice(id)
+```
+
+## Testing Checklist
+
+- [ ] Identify all object reference parameters
+- [ ] Test with IDs from other users
+- [ ] Test with sequential IDs (1, 2, 3...)
+- [ ] Test with negative IDs (-1, -999)
+- [ ] Test with very large IDs (999999)
+- [ ] Test with special characters
+- [ ] Test with encoded values
+- [ ] Check error messages for information leakage
+- [ ] Test across different roles (user, admin)
+- [ ] Automate enumeration
+
+## OWASP Classification
+
+IDOR falls under:
+**A01:2021 – Broken Access Control**
+
+Related vulnerabilities:
+- Privilege escalation
+- Missing function level access control
+- Forced browsing
+
+## Bug Bounty Tips
+
+1. **High impact targets:**
+   - Financial data (invoices, transactions)
+   - Personal information (profiles, messages)
+   - Administrative functions
+   
+2. **Report format:**
+   - Clear reproduction steps
+   - Impact assessment
+   - Proof of concept (screenshot, not mass data exfiltration)
+   
+3. **Scope:**
+   - Always check program scope
+   - Don't access other users' actual data
+   - Use test accounts when possible

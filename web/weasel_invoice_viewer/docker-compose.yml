@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  weasel_invoice_viewer:
+    build: .
+    ports:
+      - "3404:3404"
+    container_name: weasel_invoice_viewer
+    restart: unless-stopped

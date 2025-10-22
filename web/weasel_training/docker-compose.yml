@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  weasel_training:
+    build: .
+    ports:
+      - "3317:3317"
+    container_name: weasel_training
+    restart: unless-stopped
+    environment:
+      - FLASK_ENV=production

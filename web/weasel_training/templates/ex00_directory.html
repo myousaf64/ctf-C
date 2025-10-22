@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission 00 - Directory Listing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Missions</a>
+        
+        <header>
+            <h1>Mission 00: Directory Listing</h1>
+            <p class="subtitle">Exploit Misconfigured File Server</p>
+        </header>
+
+        <div class="briefing-box">
+            <h3>🎯 Mission Briefing</h3>
+            <p>
+                You've discovered a web server with directory listing enabled. The server administrator 
+                made a critical mistake: they allowed users to browse the entire directory structure.
+            </p>
+            <p>
+                <strong>Objective:</strong> Navigate through the exposed directories to find and retrieve 
+                the flag from a sensitive backup folder.
+            </p>
+            <p class="hint">
+                💡 <strong>Hint:</strong> Start by exploring the root directory. Look for suspicious 
+                folder names like "backup", "admin", or "private".
+            </p>
+        </div>
+
+        <div class="challenge-box">
+            <h3>📁 File Browser</h3>
+            
+            <div id="currentPath" class="current-path">
+                Current Path: <span id="pathDisplay">/</span>
+            </div>
+
+            <div id="fileList" class="file-list">
+                <!-- Files will be loaded here -->
+            </div>
+
+            <div id="flagDisplay" class="flag-display" style="display: none;">
+                <h3>🎉 Flag Retrieved!</h3>
+                <div class="flag-content" id="flagContent"></div>
+                <p class="success-msg">Mission Completed! You've successfully exploited directory listing misconfiguration.</p>
+            </div>
+        </div>
+
+        <div class="learning-box">
+            <h3>📖 What You're Learning</h3>
+            <ul>
+                <li><strong>Directory Listing Vulnerability:</strong> When web servers expose their directory structure</li>
+                <li><strong>Information Disclosure:</strong> How directory browsing reveals sensitive information</li>
+                <li><strong>Defense:</strong> Disable directory listing and use proper access controls</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let currentPath = '/';
+
+        async function loadDirectory(path = '/') {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '<p class="loading">Loading directory...</p>';
+
+            try {
+                let url = '/ex00/files';
+                if (path === '/backup') {
+                    url = '/ex00/files/backup';
+                }
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                currentPath = data.path;
+                document.getElementById('pathDisplay').textContent = currentPath;
+
+                fileList.innerHTML = '';
+
+                if (currentPath !== '/') {
+                    const backItem = createFileItem({name: '..', type: 'back', size: '-'});
+                    fileList.appendChild(backItem);
+                }
+
+                data.files.forEach(file => {
+                    const fileItem = createFileItem(file);
+                    fileList.appendChild(fileItem);
+                });
+            } catch (error) {
+                fileList.innerHTML = '<p class="error">Error loading directory</p>';
+            }
+        }
+
+        function createFileItem(file) {
+            const div = document.createElement('div');
+            div.className = 'file-item';
+
+            const icon = file.type === 'directory' ? '📁' : 
+                        file.type === 'back' ? '⬆️' : '📄';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'file-name';
+            nameSpan.innerHTML = `${icon} ${file.name}`;
+
+            const sizeSpan = document.createElement('span');
+            sizeSpan.className = 'file-size';
+            sizeSpan.textContent = file.size;
+
+            div.appendChild(nameSpan);
+            div.appendChild(sizeSpan);
+
+            if (file.type === 'directory') {
+                div.style.cursor = 'pointer';
+                div.onclick = () => loadDirectory(`/${file.name}`);
+            } else if (file.type === 'back') {
+                div.style.cursor = 'pointer';
+                div.onclick = () => loadDirectory('/');
+            } else if (file.name === 'flag.txt') {
+                div.style.cursor = 'pointer';
+                div.classList.add('flag-file');
+                div.onclick = () => retrieveFlag();
+            }
+
+            return div;
+        }
+
+        async function retrieveFlag() {
+            try {
+                const response = await fetch('/ex00/files/backup/flag.txt');
+                const flag = await response.text();
+
+                document.getElementById('flagContent').textContent = flag;
+                document.getElementById('flagDisplay').style.display = 'block';
+                document.getElementById('flagDisplay').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                alert('Error retrieving flag');
+            }
+        }
+
+        // Load root directory on page load
+        loadDirectory('/');
+    </script>
+</body>
+</html>

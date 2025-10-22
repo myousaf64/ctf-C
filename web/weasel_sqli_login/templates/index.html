@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank Admin Portal - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏦 SecureBank Admin Portal</h1>
+            <p class="subtitle">Administrative Access Only</p>
+        </header>
+
+        <div class="login-container">
+            <div class="login-box">
+                <h2>🔐 Login</h2>
+                <p class="login-subtitle">Enter your credentials to access the admin panel</p>
+                
+                <form id="loginForm" onsubmit="attemptLogin(event)">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            placeholder="Enter username"
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            placeholder="Enter password"
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <button type="submit" class="btn-login">Login</button>
+                </form>
+
+                <div id="loginResult" class="result-box" style="display: none;"></div>
+
+                <div class="login-footer">
+                    <a href="javascript:void(0)" onclick="showHints()" class="link">Need help?</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="challenge-box">
+            <h3>🎯 Challenge Objective</h3>
+            <p>
+                This login portal uses a vulnerable SQL query to authenticate users. 
+                Your mission is to bypass authentication using SQL injection and gain admin access.
+            </p>
+            <div class="query-display">
+                <strong>Vulnerable Query:</strong>
+                <code>SELECT * FROM users WHERE username='[INPUT]' AND password='[INPUT]'</code>
+            </div>
+        </div>
+
+        <div id="hintsBox" class="hints-box" style="display: none;">
+            <h3>💡 SQL Injection Hints</h3>
+            <ol>
+                <li>The application doesn't sanitize input before inserting it into the SQL query</li>
+                <li>The query uses single quotes (') around the values</li>
+                <li>You need to make the WHERE clause always evaluate to true</li>
+                <li>Classic payload: <code>' OR '1'='1</code></li>
+                <li>This works because it creates: <code>WHERE username='' OR '1'='1' AND password='...'</code></li>
+                <li>Try the payload in the <strong>username</strong> field with any password</li>
+            </ol>
+            
+            <div class="payload-examples">
+                <h4>Example Payloads:</h4>
+                <div class="payload-grid">
+                    <button onclick="setPayload('\\' OR \\'1\\'=\\'1', 'anything')" class="payload-btn">
+                        ' OR '1'='1
+                    </button>
+                    <button onclick="setPayload('\\' OR 1=1--', 'anything')" class="payload-btn">
+                        ' OR 1=1--
+                    </button>
+                    <button onclick="setPayload('admin\\'--', 'anything')" class="payload-btn">
+                        admin'--
+                    </button>
+                    <button onclick="setPayload('\\' OR \\'a\\'=\\'a', 'anything')" class="payload-btn">
+                        ' OR 'a'='a
+                    </button>
+                </div>
+            </div>
+
+            <div class="explanation-box">
+                <h4>How It Works:</h4>
+                <p><strong>Normal Query:</strong></p>
+                <code>SELECT * FROM users WHERE username='admin' AND password='secret123'</code>
+                
+                <p><strong>Injected Query:</strong></p>
+                <code>SELECT * FROM users WHERE username='' OR '1'='1' AND password='anything'</code>
+                
+                <p>Since <code>'1'='1'</code> is always true, the query returns results and you're authenticated!</p>
+            </div>
+        </div>
+
+        <div class="learning-box">
+            <h3>📚 About SQL Injection</h3>
+            <p>
+                SQL Injection is one of the most critical web security vulnerabilities (OWASP Top 10 #3). 
+                It occurs when user input is inserted into SQL queries without proper sanitization.
+            </p>
+            <p><strong>Impact:</strong> Authentication bypass, data theft, database manipulation, remote code execution</p>
+            <p><strong>Prevention:</strong> Always use parameterized queries (prepared statements)</p>
+        </div>
+    </div>
+
+    <script>
+        function showHints() {
+            const hintsBox = document.getElementById('hintsBox');
+            hintsBox.style.display = hintsBox.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function setPayload(username, password) {
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+        }
+
+        async function attemptLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const resultBox = document.getElementById('loginResult');
+
+            if (!username || !password) {
+                showResult('error', 'Please enter both username and password');
+                return;
+            }
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    if (data.flag) {
+                        // SQL Injection successful!
+                        showResult('success', `
+                            <h3>🎉 SQL Injection Successful!</h3>
+                            <p><strong>Flag:</strong> <span class="flag">${data.flag}</span></p>
+                            <p><strong>Message:</strong> ${data.message}</p>
+                            <div class="query-result">
+                                <strong>Vulnerable Query:</strong><br>
+                                <code>${data.vulnerable_query}</code>
+                            </div>
+                            <p class="explanation">${data.explanation}</p>
+                        `);
+                    } else {
+                        // Legitimate login (not the goal)
+                        showResult('info', `
+                            <p><strong>${data.message}</strong></p>
+                            <p>${data.note}</p>
+                        `);
+                    }
+                } else {
+                    showResult('error', `
+                        <p><strong>${data.error}</strong></p>
+                        ${data.hint ? `<p class="hint-text">${data.hint}</p>` : ''}
+                    `);
+                }
+
+            } catch (error) {
+                showResult('error', 'Connection error');
+                console.error(error);
+            }
+        }
+
+        function showResult(type, content) {
+            const resultBox = document.getElementById('loginResult');
+            resultBox.className = `result-box result-${type}`;
+            resultBox.innerHTML = content;
+            resultBox.style.display = 'block';
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>

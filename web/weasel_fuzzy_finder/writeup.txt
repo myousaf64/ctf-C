@@ -1,0 +1,121 @@
+# Weasel Fuzzy Finder - Writeup
+
+## Challenge Overview
+A corporate website with hidden directories not linked in the navigation menu.
+
+## Vulnerability
+Hidden endpoints that can be discovered through directory enumeration (fuzzing).
+
+## Solution
+
+### Method 1: Manual Discovery
+
+1. Visit http://localhost:3401
+2. Notice the website has a navigation menu with limited pages
+3. Try common directory paths manually:
+   - http://localhost:3401/admin → 404
+   - http://localhost:3401/backup → 404
+   - http://localhost:3401/archive → 404
+   - http://localhost:3401/archived_projects_2024 → **200 OK!**
+
+4. Access the discovered directory
+5. Click on flag.txt to retrieve the flag
+
+### Method 2: Automated Fuzzing
+
+Using **gobuster**:
+```bash
+gobuster dir -u http://localhost:3401 -w /usr/share/wordlists/dirb/common.txt
+```
+
+Output:
+```
+/about (Status: 200)
+/contact (Status: 200)
+/products (Status: 200)
+/services (Status: 200)
+/archived_projects_2024 (Status: 200) ← Found!
+```
+
+Using **dirb**:
+```bash
+dirb http://localhost:3401 /usr/share/wordlists/dirb/common.txt
+```
+
+Using **ffuf**:
+```bash
+ffuf -u http://localhost:3401/FUZZ -w /usr/share/wordlists/dirb/common.txt -mc 200
+```
+
+## Flag
+```
+42BCN{fuzzing_finds_forgotten_endpoints}
+```
+
+## Why This Works
+
+1. Not all web pages are linked in navigation menus
+2. Developers sometimes leave old directories accessible
+3. Directory enumeration systematically tests common paths
+4. HTTP 200 status code indicates the path exists
+5. No authentication or access controls on the hidden directory
+
+## Real-World Impact
+
+Hidden directories can expose:
+- Admin panels
+- Backup files
+- Development/testing environments
+- API endpoints
+- Archived data
+- Configuration files
+- Debug information
+
+## Prevention
+
+1. **Remove unused directories** - Delete old/archived content
+2. **Access controls** - Require authentication for sensitive areas
+3. **Disable directory listing** - Don't show folder contents
+4. **Security through design** - Don't rely on obscurity
+5. **Regular audits** - Scan your own applications
+6. **WAF rules** - Detect and block fuzzing attempts
+7. **Rate limiting** - Slow down automated enumeration
+
+## Common Wordlists
+
+- `/usr/share/wordlists/dirb/common.txt` (4,614 entries)
+- `/usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt`
+- SecLists: https://github.com/danielmiessler/SecLists
+
+## Tools Comparison
+
+| Tool | Speed | Features | Best For |
+|------|-------|----------|----------|
+| dirb | Medium | Simple, recursive | Beginners |
+| gobuster | Fast | Multi-threaded | Speed |
+| ffuf | Fastest | Highly customizable | Advanced users |
+| wfuzz | Medium | Powerful filtering | Complex scenarios |
+
+## Additional Techniques
+
+### Custom Wordlist
+```bash
+echo "admin
+backup
+test
+dev
+archive
+archived_projects_2024" > custom_wordlist.txt
+
+gobuster dir -u http://localhost:3401 -w custom_wordlist.txt
+```
+
+### Recursive Scanning
+```bash
+gobuster dir -u http://localhost:3401 -w wordlist.txt -r
+```
+
+### Filter by Status Code
+```bash
+ffuf -u http://localhost:3401/FUZZ -w wordlist.txt -mc 200,301,302
+```

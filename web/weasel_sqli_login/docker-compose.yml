@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  weasel_sqli_login:
+    build: .
+    ports:
+      - "3403:3403"
+    container_name: weasel_sqli_login
+    restart: unless-stopped

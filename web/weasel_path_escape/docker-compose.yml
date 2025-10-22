@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  weasel_path_escape:
+    build: .
+    ports:
+      - "3402:3402"
+    container_name: weasel_path_escape
+    restart: unless-stopped

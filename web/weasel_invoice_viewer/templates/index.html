@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Invoices - Invoice Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>🧾 Invoice Portal</h1>
+                <div class="user-info">
+                    <span>Welcome, <strong>{{ user.username }}</strong></span>
+                    <a href="/logout" class="btn-logout">Logout</a>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="section-header">
+                <h2>My Invoices</h2>
+                <p>View and manage your billing history</p>
+            </div>
+
+            <div id="invoiceList" class="invoice-grid">
+                <!-- Invoices loaded here -->
+            </div>
+
+            <div class="challenge-hint">
+                <h3>🎯 Challenge Objective</h3>
+                <p>You can see your own invoices, but what about other users' invoices?</p>
+                <p>The admin user has a special invoice with sensitive information...</p>
+                <details>
+                    <summary>Need a hint?</summary>
+                    <p>Look at the URL when viewing an invoice. Can you access invoices with different IDs?</p>
+                    <p>Think about: <strong>Authorization</strong> vs <strong>Authentication</strong></p>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadInvoices() {
+            try {
+                const response = await fetch('/api/invoices');
+                const data = await response.json();
+                
+                const grid = document.getElementById('invoiceList');
+                grid.innerHTML = '';
+                
+                data.invoices.forEach(invoice => {
+                    const card = createInvoiceCard(invoice);
+                    grid.appendChild(card);
+                });
+                
+            } catch (error) {
+                console.error('Error loading invoices:', error);
+            }
+        }
+
+        function createInvoiceCard(invoice) {
+            const card = document.createElement('div');
+            card.className = 'invoice-card';
+            
+            const link = document.createElement('a');
+            link.href = `/invoice/${invoice.id}`;
+            link.style.textDecoration = 'none';
+            link.style.color = 'inherit';
+            
+            link.innerHTML = `
+                <div class="invoice-header">
+                    <span class="invoice-id">#${invoice.id}</span>
+                    <span class="invoice-status status-${invoice.status.toLowerCase()}">${invoice.status}</span>
+                </div>
+                <div class="invoice-amount">${invoice.amount}</div>
+                <div class="invoice-desc">${invoice.description}</div>
+                <div class="invoice-date">${invoice.date}</div>
+            `;
+            
+            card.appendChild(link);
+            return card;
+        }
+
+        // Load invoices on page load
+        loadInvoices();
+    </script>
+</body>
+</html>

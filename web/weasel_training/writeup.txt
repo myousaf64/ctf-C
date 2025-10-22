@@ -1,0 +1,268 @@
+# Weasel Training - Solution Writeups
+
+## Mission 00: Directory Listing
+
+**Vulnerability:** Directory listing misconfiguration
+**Difficulty:** Easy
+
+### Attack Vector
+The web server has directory listing enabled, allowing users to browse the entire file structure. This is a common misconfiguration that can expose sensitive files.
+
+### Step-by-Step Solution
+
+1. Navigate to `/ex00`
+2. The file browser shows the root directory with several folders
+3. Click on the "backup" directory
+4. Inside, you'll find `flag.txt` among other files
+5. Click on `flag.txt` to retrieve the flag
+
+### Flag
+```
+42BCN{directory_listing_is_dangerous}
+```
+
+### Prevention
+- Disable directory listing in web server configuration
+- Use `.htaccess` or server config to deny directory indexes
+- Implement proper access controls
+- Never store sensitive files in web-accessible directories
+
+---
+
+## Mission 01: Directory Fuzzing
+
+**Vulnerability:** Hidden directories without proper security
+**Difficulty:** Easy
+
+### Attack Vector
+Attackers use automated tools to enumerate directories by testing common names. Even if directories aren't linked, they can be discovered through brute-force enumeration.
+
+### Step-by-Step Solution
+
+1. Navigate to `/ex01`
+2. Click "Start Fuzzing" button
+3. The fuzzer tests common directory names automatically
+4. Watch the results - most return 404 (Not Found)
+5. The directory `secret_backup` returns 200 (Found)
+6. Click on the discovered directory link
+7. Click on `flag.txt` to retrieve the flag
+
+### Flag
+```
+42BCN{fuzzing_reveals_hidden_paths}
+```
+
+### Real-World Tools
+- **dirb**: Directory brute-forcer
+- **gobuster**: Fast directory/file enumeration
+- **ffuf**: Fast web fuzzer
+- **wfuzz**: Web application fuzzer
+
+Example command:
+```bash
+gobuster dir -u http://target.com -w /usr/share/wordlists/dirb/common.txt
+```
+
+### Prevention
+- Implement authentication for sensitive directories
+- Use obscure, unpredictable directory names
+- Implement rate limiting to detect fuzzing attempts
+- Monitor logs for suspicious enumeration patterns
+- Use Web Application Firewall (WAF) rules
+
+---
+
+## Mission 02: Path Traversal
+
+**Vulnerability:** Insufficient input validation on file paths
+**Difficulty:** Medium
+
+### Attack Vector
+The application accepts user input for file paths but doesn't properly validate or sanitize them. Using `../` sequences, attackers can navigate outside the intended directory.
+
+### Step-by-Step Solution
+
+1. Navigate to `/ex02`
+2. Try viewing a legitimate file: `welcome.txt` (works fine)
+3. Attempt path traversal: `../flag.txt` (may not work)
+4. Go deeper: `../../flag.txt` (may not work)
+5. Continue: `../../../flag.txt` (should work)
+6. The flag is displayed in the file viewer
+
+### Flag
+```
+42BCN{path_traversal_breaks_barriers}
+```
+
+### Common Payloads
+```
+../flag.txt
+../../flag.txt
+../../../flag.txt
+....//....//flag.txt
+..%2F..%2Fflag.txt (URL encoded)
+..%252F..%252Fflag.txt (double encoded)
+```
+
+### Real-World Impact
+- Read sensitive configuration files (`/etc/passwd`, `web.config`)
+- Access source code
+- Read database credentials
+- Access other users' files
+- Steal session tokens or API keys
+
+### Prevention
+```python
+# BAD - Vulnerable code
+file_path = user_input
+content = open(file_path).read()
+
+# GOOD - Secure code
+import os
+from pathlib import Path
+
+base_dir = Path("/var/www/public_files")
+requested_file = base_dir / user_input
+
+# Resolve and verify the path stays within base_dir
+if not requested_file.resolve().is_relative_to(base_dir.resolve()):
+    raise ValueError("Invalid path")
+
+content = requested_file.read_text()
+```
+
+---
+
+## Mission 03: SQL Injection
+
+**Vulnerability:** Unsanitized user input in SQL queries
+**Difficulty:** Medium
+
+### Attack Vector
+The application constructs SQL queries by concatenating user input directly into the query string, allowing attackers to manipulate the query logic.
+
+### Step-by-Step Solution
+
+1. Navigate to `/ex03`
+2. Understand the vulnerable query:
+   ```sql
+   SELECT * FROM users WHERE username='[INPUT]' AND password='[INPUT]'
+   ```
+3. In the username field, enter: `' OR '1'='1`
+4. In the password field, enter anything: `anything`
+5. The resulting query becomes:
+   ```sql
+   SELECT * FROM users WHERE username='' OR '1'='1' AND password='anything'
+   ```
+6. Since `'1'='1'` is always true, the query returns results
+7. Authentication bypassed - flag displayed
+
+### Flag
+```
+42BCN{sql_injection_bypasses_auth}
+```
+
+### Alternative Payloads
+
+**Username field:**
+```sql
+' OR '1'='1
+' OR 1=1--
+admin'--
+admin'#
+' OR 'a'='a
+```
+
+**Explanation:**
+- `'` closes the original username string
+- `OR '1'='1'` adds an always-true condition
+- `--` comments out the rest of the query (password check)
+- `#` also comments (MySQL syntax)
+
+### Real-World Impact
+- Authentication bypass (as demonstrated)
+- Data exfiltration (UNION-based SQLi)
+- Database modification/deletion
+- Remote code execution (in some cases)
+- Complete system compromise
+
+### Advanced Techniques
+```sql
+-- Data extraction
+' UNION SELECT username, password FROM users--
+
+-- Database enumeration
+' UNION SELECT table_name, NULL FROM information_schema.tables--
+
+-- File reading (MySQL)
+' UNION SELECT LOAD_FILE('/etc/passwd'), NULL--
+```
+
+### Prevention
+
+**NEVER do this (vulnerable):**
+```python
+query = f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
+cursor.execute(query)
+```
+
+**ALWAYS do this (secure):**
+```python
+# Using parameterized queries
+query = "SELECT * FROM users WHERE username=? AND password=?"
+cursor.execute(query, (username, password))
+
+# Or with named parameters
+query = "SELECT * FROM users WHERE username=:user AND password=:pass"
+cursor.execute(query, {'user': username, 'pass': password})
+```
+
+**Additional Defenses:**
+- Use ORM frameworks (SQLAlchemy, Django ORM)
+- Input validation and sanitization
+- Principle of least privilege (database permissions)
+- Web Application Firewall (WAF)
+- Regular security audits
+- Prepared statements/parameterized queries
+
+---
+
+## General Security Principles
+
+### Defense in Depth
+Never rely on a single security measure. Implement multiple layers:
+1. Input validation
+2. Output encoding
+3. Parameterized queries
+4. Access controls
+5. Logging and monitoring
+6. Regular security testing
+
+### Secure Development Lifecycle
+1. **Design:** Security requirements from the start
+2. **Development:** Secure coding practices
+3. **Testing:** Security testing (SAST, DAST)
+4. **Deployment:** Secure configuration
+5. **Maintenance:** Regular updates and patches
+
+### OWASP Top 10 Coverage
+
+These missions cover:
+- **A01:2021 – Broken Access Control** (Directory listing)
+- **A03:2021 – Injection** (SQLi, Path traversal)
+- **A05:2021 – Security Misconfiguration** (Directory listing)
+
+---
+
+## Recommended Next Steps
+
+1. **Practice More:** Try these challenges without hints
+2. **Learn Tools:** Install and use real pentesting tools
+3. **Study OWASP:** Read OWASP Testing Guide
+4. **Bug Bounty:** Practice on platforms like HackerOne
+5. **Capture The Flag:** Join CTF competitions
+6. **Certifications:** Consider OSCP, CEH, or similar
+
+---
+
+**Remember: Always hack ethically and legally! 🔐**

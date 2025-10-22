@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #{{ invoice.id }} - Invoice Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>🧾 Invoice Portal</h1>
+                <div class="user-info">
+                    <span>Welcome, <strong>{{ user.username }}</strong></span>
+                    <a href="/logout" class="btn-logout">Logout</a>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="invoice-detail-page">
+                <div class="back-link">
+                    <a href="/">← Back to Invoices</a>
+                </div>
+                
+                <div class="invoice-detail-card">
+                    <div class="invoice-detail-header">
+                        <h2>Invoice #{{ invoice.id }}</h2>
+                        <span class="invoice-status status-{{ invoice.status.lower() }}">{{ invoice.status }}</span>
+                    </div>
+                    
+                    <div class="invoice-detail-body">
+                        <div class="detail-row">
+                            <span class="label">Invoice Number:</span>
+                            <span class="value">#{{ invoice.id }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Amount:</span>
+                            <span class="value amount-large">{{ invoice.amount }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Description:</span>
+                            <span class="value">{{ invoice.description }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Date:</span>
+                            <span class="value">{{ invoice.date }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Status:</span>
+                            <span class="value">
+                                <span class="invoice-status status-{{ invoice.status.lower() }}">{{ invoice.status }}</span>
+                            </span>
+                        </div>
+                        
+                        {% if invoice.flag %}
+                        <div class="flag-found">
+                            <h3>🎉 Congratulations!</h3>
+                            <div class="flag-value">{{ invoice.flag }}</div>
+                            <p>You successfully exploited an IDOR (Insecure Direct Object Reference) vulnerability by accessing invoice #{{ invoice.id }} which doesn't belong to your account!</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
