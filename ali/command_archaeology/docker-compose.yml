@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  command-archaeology:
+    build: .
+    ports:
+      - "${PORT:-8087}:8087"
+    environment:
+      FLASK_ENV: production
+      PYTHONDONTWRITEBYTECODE: "1"
+    restart: unless-stopped
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
