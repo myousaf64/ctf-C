@@ -4,7 +4,7 @@ import sys
 
 app = Flask(__name__)
 
-FLAG = "flag{search_engines_arent_the_only_crawlers}"
+FLAG = "42BCN{search_engines_arent_the_only_crawlers}"
 SECRET_PATH = "/admin-please-ignore/flag.txt"
 
 def log_startup():
