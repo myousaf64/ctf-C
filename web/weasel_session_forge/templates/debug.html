@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Forge - Debug</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="navbar">
+            <div class="nav-brand">Session Forge - Debug</div>
+            <div class="nav-user">
+                <a href="/" class="logout-btn">Back</a>
+            </div>
+        </nav>
+        
+        <div class="content">
+            <h1>🔍 Session Debug Panel</h1>
+            
+            {% if session_data %}
+            <div class="debug-card">
+                <h2>Current Session Data</h2>
+                <div class="debug-info">
+                    <p><strong>Cookie Value:</strong> <code>{{ session_data.cookie_value }}</code></p>
+                    <p><strong>Username:</strong> {{ session_data.username }}</p>
+                    <p><strong>Role:</strong> {{ session_data.role }}</p>
+                    <p><strong>Authenticated:</strong> {{ session_data.authenticated }}</p>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h3>Session Structure</h3>
+                <p>The session cookie contains a base64-encoded pickled Python object with the following structure:</p>
+                <pre><code>class UserSession:
+    username: str
+    role: str  # "user" or "admin"
+    authenticated: bool</code></pre>
+            </div>
+            
+            <div class="hint-section">
+                <h3>💡 Research Hints</h3>
+                <ul>
+                    <li>What is Python pickle and how does it work?</li>
+                    <li>Can you decode and inspect the session cookie?</li>
+                    <li>What would happen if you modified the session data?</li>
+                    <li>Look up "Python pickle security vulnerabilities"</li>
+                </ul>
+            </div>
+            {% else %}
+            <div class="warning-card">
+                <h2>No Active Session</h2>
+                <p>You need to log in first to see session data.</p>
+                <a href="/login" class="admin-link">Go to Login →</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

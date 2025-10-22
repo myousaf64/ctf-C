@@ -1,0 +1,472 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Login Page Styles */
+.login-container {
+    width: 100%;
+    padding: 20px;
+}
+
+.login-box {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+.login-box h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 10px;
+    font-size: 2rem;
+}
+
+.subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 30px;
+    font-size: 0.9rem;
+}
+
+.error-message {
+    background: #fee;
+    color: #c33;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border-left: 4px solid #c33;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: 500;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px);
+}
+
+.test-accounts {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.test-accounts p {
+    color: #666;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+}
+
+.test-account-btn {
+    width: 100%;
+    padding: 10px;
+    background: #f8f9fa;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+}
+
+.test-account-btn:hover {
+    background: #e9ecef;
+    border-color: #667eea;
+}
+
+.hint-section {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f0f4ff;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.hint {
+    color: #555;
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.hint a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* Dashboard Styles */
+.dashboard-container {
+    width: 100%;
+    min-height: 100vh;
+    background: #f5f7fa;
+}
+
+.navbar {
+    background: white;
+    padding: 20px 40px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-navbar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.admin-navbar .nav-brand,
+.admin-navbar .user-info,
+.admin-navbar .logout-btn {
+    color: white;
+}
+
+.nav-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #333;
+}
+
+.nav-user {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.user-info {
+    color: #333;
+    font-weight: 500;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+.role-badge.user {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.role-badge.admin {
+    background: #fce4ec;
+    color: #c2185b;
+}
+
+.logout-btn {
+    padding: 8px 20px;
+    background: #ff5252;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: background 0.3s;
+}
+
+.logout-btn:hover {
+    background: #ff1744;
+}
+
+.content {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.content h1 {
+    color: #333;
+    margin-bottom: 30px;
+    font-size: 2rem;
+}
+
+.info-card,
+.warning-card,
+.success-card,
+.debug-card,
+.vulnerability-explanation {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    margin-bottom: 25px;
+}
+
+.info-card h2,
+.warning-card h3,
+.success-card h2,
+.debug-card h2 {
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.info-card p,
+.warning-card p {
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.warning-card {
+    border-left: 4px solid #ff9800;
+}
+
+.success-card {
+    border-left: 4px solid #4caf50;
+}
+
+.admin-link {
+    display: inline-block;
+    margin-top: 15px;
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+.admin-link:hover {
+    color: #764ba2;
+}
+
+.features {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    margin-bottom: 25px;
+}
+
+.features h3 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.features ul {
+    list-style: none;
+}
+
+.features li {
+    padding: 12px 0;
+    color: #555;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.features li:last-child {
+    border-bottom: none;
+}
+
+.features li.admin-feature {
+    color: #c2185b;
+    font-weight: 500;
+}
+
+.features li.disabled {
+    color: #999;
+    opacity: 0.6;
+}
+
+.debug-section {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.debug-link {
+    display: inline-block;
+    padding: 12px 24px;
+    background: #f5f7fa;
+    color: #667eea;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.debug-link:hover {
+    background: #e3e7ee;
+}
+
+/* Admin Page Styles */
+.flag-display {
+    background: #1a1a1a;
+    color: #4caf50;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 1.2rem;
+    text-align: center;
+    margin: 20px 0;
+    border: 2px solid #4caf50;
+}
+
+.congrats {
+    color: #666;
+    text-align: center;
+    font-style: italic;
+    margin-top: 15px;
+}
+
+.vulnerability-explanation {
+    border-left: 4px solid #ff5722;
+}
+
+.vulnerability-explanation h3 {
+    color: #ff5722;
+    margin-bottom: 15px;
+}
+
+.vulnerability-explanation p,
+.vulnerability-explanation ol {
+    color: #555;
+    line-height: 1.8;
+}
+
+.vulnerability-explanation ol {
+    margin-left: 20px;
+    margin-top: 15px;
+}
+
+.vulnerability-explanation code {
+    background: #f5f5f5;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    color: #d32f2f;
+}
+
+.admin-actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.admin-btn {
+    flex: 1;
+    min-width: 150px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+    text-decoration: none;
+    text-align: center;
+    display: inline-block;
+}
+
+.admin-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* Debug Page Styles */
+.debug-info {
+    background: #f5f5f5;
+    padding: 20px;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+
+.debug-info p {
+    margin-bottom: 12px;
+    color: #333;
+    line-height: 1.8;
+}
+
+.debug-info code {
+    background: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    color: #d32f2f;
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+pre {
+    background: #1a1a1a;
+    color: #4caf50;
+    padding: 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 15px 0;
+}
+
+pre code {
+    background: transparent;
+    color: #4caf50;
+    padding: 0;
+}
+
+.hint-section h3 {
+    color: #667eea;
+    margin-bottom: 15px;
+}
+
+.hint-section ul {
+    list-style: none;
+    margin-left: 0;
+}
+
+.hint-section li {
+    padding: 10px 0;
+    color: #555;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.hint-section li:before {
+    content: "💡 ";
+    margin-right: 8px;
+}

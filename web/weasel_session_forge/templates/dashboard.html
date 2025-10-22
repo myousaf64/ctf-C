@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Forge - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="navbar">
+            <div class="nav-brand">Session Forge</div>
+            <div class="nav-user">
+                <span class="user-info">
+                    👤 {{ user.username }} 
+                    <span class="role-badge {{ user.role }}">{{ user.role }}</span>
+                </span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </nav>
+        
+        <div class="content">
+            <h1>Welcome, {{ user.username }}!</h1>
+            
+            <div class="info-card">
+                <h2>📊 Your Dashboard</h2>
+                <p>Role: <strong>{{ user.role }}</strong></p>
+                <p>Status: <strong>{{ "Authenticated" if user.authenticated else "Not Authenticated" }}</strong></p>
+            </div>
+            
+            {% if user.role == "user" %}
+            <div class="warning-card">
+                <h3>⚠️ Limited Access</h3>
+                <p>You are logged in as a regular user.</p>
+                <p>Admin features are restricted to administrators only.</p>
+                <a href="/admin" class="admin-link">Try accessing Admin Panel →</a>
+            </div>
+            {% endif %}
+            
+            <div class="features">
+                <h3>Available Features</h3>
+                <ul>
+                    <li>✅ View your profile</li>
+                    <li>✅ Update personal settings</li>
+                    <li>✅ Access public resources</li>
+                    {% if user.role == "admin" %}
+                    <li class="admin-feature">🔓 Access admin panel</li>
+                    <li class="admin-feature">🔓 Manage users</li>
+                    <li class="admin-feature">🔓 View system logs</li>
+                    {% else %}
+                    <li class="disabled">🔒 Admin panel (requires admin role)</li>
+                    {% endif %}
+                </ul>
+            </div>
+            
+            <div class="debug-section">
+                <p><a href="/debug" class="debug-link">🔍 Debug Session Data</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Forge - Admin Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="navbar admin-navbar">
+            <div class="nav-brand">🔐 Admin Panel</div>
+            <div class="nav-user">
+                <span class="user-info">
+                    👤 {{ user.username }} 
+                    <span class="role-badge admin">{{ user.role }}</span>
+                </span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </nav>
+        
+        <div class="content">
+            <h1>🎉 Admin Access Granted!</h1>
+            
+            <div class="success-card">
+                <h2>🏴 FLAG CAPTURED!</h2>
+                <div class="flag-display">
+                    {{ flag }}
+                </div>
+                <p class="congrats">Congratulations! You successfully exploited insecure deserialization.</p>
+            </div>
+            
+            <div class="info-card">
+                <h2>📚 What You Learned</h2>
+                <ul>
+                    <li><strong>Pickle Deserialization:</strong> Python's pickle module can execute arbitrary code when deserializing untrusted data</li>
+                    <li><strong>Session Forging:</strong> Client-side session data can be manipulated if not properly secured</li>
+                    <li><strong>Role Escalation:</strong> Modifying session attributes (like role) can bypass authorization</li>
+                </ul>
+            </div>
+            
+            <div class="vulnerability-explanation">
+                <h3>🔍 The Vulnerability</h3>
+                <p>The application uses Python's <code>pickle</code> module to serialize session objects stored in cookies. Since pickle can execute arbitrary code during deserialization, attackers can:</p>
+                <ol>
+                    <li>Decode the base64-encoded session cookie</li>
+                    <li>Deserialize it to understand the structure</li>
+                    <li>Create a new UserSession object with role="admin"</li>
+                    <li>Serialize and encode it back</li>
+                    <li>Replace the cookie to gain admin access</li>
+                </ol>
+            </div>
+            
+            <div class="admin-actions">
+                <h3>Admin Tools</h3>
+                <button class="admin-btn">Manage Users</button>
+                <button class="admin-btn">View Logs</button>
+                <button class="admin-btn">System Settings</button>
+                <a href="/" class="admin-btn">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
