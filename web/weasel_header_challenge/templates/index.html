@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Hidden Request (WEASEL)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{ --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --border:#e5e7eb; --shadow:0 6px 24px rgba(15,23,42,.08); --radius:14px; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;background:var(--bg);color:var(--text);min-height:100vh;display:grid;place-items:center;padding:24px}
+    .card{width:min(820px,95vw);background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
+    h1{margin:0 0 8px;font-size:28px}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .btn{appearance:none;border:1px solid #cbd5e1;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;background:#ffffff}
+    a button{border:none}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Hidden Request (WEASEL)</h1>
+    <p class="muted">
+      Somewhere on this host lives an endpoint that only responds if your request includes a <em>specific custom HTTP header</em>.
+      Your goal: discover the header and retrieve the flag.
+    </p>
+
+    <h3>Notes</h3>
+    <ul class="muted">
+      <li>Regular navigation may not let you add custom headers. Consider other tools.</li>
+      <li>The endpoint may look like it doesn't exist unless your request is crafted correctly.</li>
+    </ul>
+
+    <div class="row">
+      <a href="/check"><button class="btn" type="button">Probe /check</button></a>
+    </div>
+
+    <hr style="border:0;border-top:1px solid var(--border);margin:18px 0" />
+    <div class="muted">Module: WEASEL · Difficulty: Medium (reduced tool requirement)</div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+version: "3.8"
+services:
+  weasel-sqli-portal:
+    build: .
+    ports:
+      - "${PORT:-5002}:5002"
+    environment:
+      FLASK_ENV: production
+      PYTHONDONTWRITEBYTECODE: "1"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp

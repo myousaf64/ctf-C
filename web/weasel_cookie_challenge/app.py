@@ -5,7 +5,7 @@ import base64, json
 app = Flask(__name__)
 
 # Fixed flag used for the challenge validator / admin page
-FLAG = "42BCN[WEASEL]{admin_cookie_7f4b}"
+FLAG = "42BCN{admin_cookie_7f4b}"
 
 # Initial cookie value (Base64 of {"username":"student1","role":"user"})
 INITIAL_COOKIE = "eyJ1c2VybmFtZSI6InN0dWRlbnQxIiwicm9sZSI6InVzZXIifQ=="
