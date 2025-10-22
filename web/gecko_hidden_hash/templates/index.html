@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Gecko Labs — Hidden Hash</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+  <div class="box">
+    <h1>Hidden Hash</h1>
+    <p>We found this SHA1 hash, but not the password.</p>
+    <pre>5baa61e4c9b93f3f0682250b6cf8331b7ee68fd8</pre>
+    <p>Can you figure out what the original password was?</p>
+
+    <form method="post">
+      <input type="text" name="guess" placeholder="Enter password">
+      <button type="submit">Submit</button>
+    </form>
+
+    {% if message %}
+      <p class="result">{{ message }}</p>
+    {% endif %}
+  </div>
+</body>
+</html>

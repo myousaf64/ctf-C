@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Admin panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{ --bg:#f8fafc; --text:#0f172a; --muted:#475569; --green:#16a34a; --red:#ef4444; --border:#e5e7eb; --shadow:0 6px 24px rgba(15,23,42,.08); --radius:14px; --card:#ffffff; }
+    *{box-sizing:border-box}
+    body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;
+      background:var(--bg); color:var(--text); min-height:100vh; display:grid; place-items:center; padding:24px; }
+    .card{ width:min(720px, 95vw); background:var(--card);
+      border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:28px; }
+    h1{margin:0 0 8px;font-size:26px}
+    .muted{color:var(--muted)}
+    .ok{ padding:12px 14px; background:rgba(22,163,74,.08); border:1px solid rgba(22,163,74,.35); border-radius:10px; color:#166534; }
+    .err{ padding:12px 14px; background:rgba(239,68,68,.08); border:1px solid rgba(239,68,68,.35); border-radius:10px; color:#7f1d1d; }
+    .actions{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap}
+    .btn{ appearance:none; border:1px solid #cbd5e1; border-radius:10px; padding:10px 14px; font-weight:600; cursor:pointer; color:white; background:#3b82f6; }
+    .btn.secondary{background:#0ea5e9}
+    a button{border:none}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Admin Panel</h1>
+    <p class="muted">Restricted area</p>
+
+    {% if message %}
+      <div class="err"><strong>{{ message }}</strong></div>
+    {% endif %}
+
+    {% if flag %}
+      <div class="ok"><strong>FLAG:</strong> {{ flag }}</div>
+    {% else %}
+      <p class="muted">You need the correct role.</p>
+    {% endif %}
+
+    <div class="actions">
+      <a href="/profile"><button class="btn secondary" type="button">View profile</button></a>
+      <a href="/"><button class="btn" type="button">Home</button></a>
+    </div>
+  </main>
+</body>
+</html>

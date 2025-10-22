@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Weasel Corp — Login</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+  <div class="box">
+    <h1>Weasel Corp</h1>
+    <form id="loginForm" action="/login" method="post">
+      <label>Username: <input name="username" autocomplete="off" /></label><br/>
+      <label>Password: <input type="password" name="password" autocomplete="off" /></label><br/>
+      <button type="submit">Login</button>
+    </form>
+    <p id="result"></p>
+    <hr/>
+    <p class="hint">Hint: The UI might not tell the whole story.</p>
+  </div>
+
+  <script>
+    // Console hint for curious students
+    console.log("Try using the DevTools console. For example:");
+    console.log("fetch('/login', {method: 'LOGIN', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: 'username=admin&password=x'}).then(r=>r.text()).then(console.log)");
+  </script>
+</body>
+</html>

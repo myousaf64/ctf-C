@@ -1,0 +1,24 @@
+🔐 Challenge 2: Double Trouble
+
+Category: Crypto & Hashing (“Gecko”)
+Difficulty: Easy
+Flag: flag{layers_make_you_think}
+
+Description
+
+The page displays a long hex string. It’s actually HEX of a Base64 string that encodes the real password. Students must peel the layers:
+
+Hex → Text (reveals a Base64-looking string)
+
+Base64 → Plaintext (reveals the password)
+Submitting the recovered password returns the flag. Entirely solvable from the page using any online encoders/decoders—no DevTools needed.
+
+Outcomes (What students gain)
+
+Comfort identifying and reversing layered encodings (Hex → Base64 → ASCII).
+
+Clear mental model that encoding ≠ encryption.
+
+Habit of trying simple, reversible transforms on suspicious strings.
+
+Confidence solving crypto-lite tasks with just a browser and common web tools.

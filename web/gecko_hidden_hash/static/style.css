@@ -1,0 +1,6 @@
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif;background:#f3f4f6;margin:0}
+.box{max-width:520px;margin:64px auto;padding:24px;background:#fff;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.08)}
+input{width:100%;padding:8px;border:1px solid #d0d7de;border-radius:6px}
+button{margin-top:8px;padding:10px 14px;border:0;background:#111827;color:#fff;border-radius:6px;cursor:pointer}
+pre{background:#f8f9fa;padding:8px;border-radius:6px;overflow-x:auto}
+.result{margin-top:12px;font-weight:bold}

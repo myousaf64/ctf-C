@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Cookie Monster (WEASEL) — Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#f8fafc;        /* light background */
+      --card:#ffffff;      /* white card */
+      --text:#0f172a;      /* slate-900 */
+      --muted:#475569;     /* slate-600 */
+      --accent:#22c55e;    /* green-500 */
+      --accent-2:#3b82f6;  /* blue-500 */
+      --border:#e5e7eb;    /* gray-200 */
+      --shadow:0 6px 24px rgba(15,23,42,.08);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;
+      background:var(--bg); color:var(--text); min-height:100vh; display:grid; place-items:center; padding:24px;
+    }
+    .card{
+      width:min(720px, 95vw);
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:28px;
+    }
+    h1{margin:0 0 8px;font-size:28px;letter-spacing:.3px}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+    .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:8px 0 16px}
+    input[type="text"]{
+      background:#fff; color:var(--text);
+      border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:220px;
+      outline:none; transition:border .15s ease;
+    }
+    input[type="text"]:focus{border-color:#94a3b8}
+    .btn{
+      appearance:none; border:1px solid transparent; border-radius:10px;
+      padding:10px 14px; font-weight:600; cursor:pointer; transition:transform .03s ease, opacity .15s ease;
+      color:white; background:var(--accent-2);
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:#0ea5e9; opacity:.92}
+    .btn.success{background:var(--accent)}
+    .actions{display:flex; gap:10px; flex-wrap:wrap}
+    hr{border:0;border-top:1px solid var(--border); margin:18px 0}
+    .footer{color:var(--muted); font-size:12px}
+    label{display:flex; align-items:center; gap:8px; color:var(--muted)}
+    a button{border:none}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Cookie Monster (WEASEL)</h1>
+    <p class="lead">Welcome — enter any username and press <strong>Login</strong> to receive your profile cookie.</p>
+
+    <form class="row" method="post" action="/">
+      <label>Username:
+        <input type="text" name="username" value="student1" />
+      </label>
+      <button class="btn success" type="submit">Login</button>
+    </form>
+
+    <div class="actions">
+      <a href="/profile"><button class="btn secondary" type="button">View profile</button></a>
+      <a href="/admin"><button class="btn" type="button">Go to admin panel</button></a>
+    </div>
+
+    <hr />
+    <div class="footer">Module: WEASEL · Difficulty: Medium</div>
+  </main>
+</body>
+</html>

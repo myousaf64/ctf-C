@@ -1,0 +1,23 @@
+version: "3.8"
+
+services:
+  weasel:
+    build: .
+    container_name: weasel_ctf
+    ports:
+      - "5000:5000"        # host:container
+    environment:
+      FLASK_ENV: production
+      PYTHONDONTWRITEBYTECODE: "1"  # avoid .pyc writes (works with read_only fs)
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp               # allow temp files when FS is read-only
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5000/ > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s

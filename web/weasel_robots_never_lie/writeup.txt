@@ -1,0 +1,16 @@
+🌐 Challenge — Robots Never Lie
+Description (student-facing idea)
+
+The homepage looks plain and useless. But robots.txt often reveals paths that sites don’t want indexed. Students must visit /robots.txt, find a disallowed path, then browse to that path. When they open the directory page it will give a subtle nudge toward a small text file — visit that file to retrieve the flag.
+
+No tools, no console — just your browser and common sense.
+
+Outcomes (what students gain)
+
+Habit to check /robots.txt for hidden/juicy paths.
+
+Understand security-by-obscurity pitfalls (robots.txt is not access control).
+
+Basic comfort exploring web paths & reading plain text responses.
+
+See server-side logging of client IP & port when the flag is retrieved.

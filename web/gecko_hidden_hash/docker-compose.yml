@@ -1,0 +1,8 @@
+version: "3.8"
+services:
+  gecko:
+    build: .
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+    shm_size: "64mb"
