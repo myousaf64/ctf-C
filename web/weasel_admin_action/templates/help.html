@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge Help</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="navbar">
+            <div class="nav-brand">Challenge Help</div>
+            <div class="nav-user">
+                <a href="/" class="back-btn">← Back</a>
+            </div>
+        </nav>
+        
+        <div class="content">
+            <h1>📚 CSRF Challenge Guide</h1>
+            
+            <div class="info-card">
+                <h2>Challenge Objective</h2>
+                <p>Your goal is to perform a Cross-Site Request Forgery (CSRF) attack that changes the admin's email address.</p>
+            </div>
+            
+            <div class="help-section">
+                <h3>Scenario</h3>
+                <p>The admin regularly checks external reports submitted by users. They click on links without suspicion. The email change form has NO CSRF protection!</p>
+            </div>
+            
+            <div class="help-section">
+                <h3>Attack Steps</h3>
+                <ol>
+                    <li>Log in as "admin" (admin123) to understand the email change functionality</li>
+                    <li>Visit <code>/profile</code> and inspect the email change form</li>
+                    <li>Notice there's no CSRF token in the form</li>
+                    <li>Create a malicious HTML page (use /external-site as template)</li>
+                    <li>The page should auto-submit a form to /change-email</li>
+                    <li>Set the email to something containing "attacker", "hacker", or "pwned"</li>
+                    <li>When the admin visits your page while logged in, the attack succeeds!</li>
+                </ol>
+            </div>
+            
+            <div class="help-section">
+                <h3>Research Topics</h3>
+                <ul>
+                    <li>What is CSRF (Cross-Site Request Forgery)?</li>
+                    <li>How do browsers handle cookies across origins?</li>
+                    <li>What is the Same-Origin Policy?</li>
+                    <li>How do CSRF tokens prevent this attack?</li>
+                    <li>HTML form auto-submission techniques</li>
+                </ul>
+            </div>
+            
+            <div class="help-section">
+                <h3>Hints</h3>
+                <details>
+                    <summary>Hint 1: Understanding the Vulnerability</summary>
+                    <p>The /change-email endpoint doesn't check for CSRF tokens. Any website can submit a form to it!</p>
+                </details>
+                
+                <details>
+                    <summary>Hint 2: Creating the Attack</summary>
+                    <p>You need to create an HTML page with a form that auto-submits. Visit /external-site to see an example.</p>
+                </details>
+                
+                <details>
+                    <summary>Hint 3: Testing the Attack</summary>
+                    <p>Open two browser windows: one logged in as admin, another with your malicious page. The attack only works if the admin is authenticated!</p>
+                </details>
+                
+                <details>
+                    <summary>Hint 4: Triggering the Flag</summary>
+                    <p>The new email must contain "attacker", "hacker", or "pwned" to prove it's an exploit.</p>
+                </details>
+            </div>
+            
+            <div class="warning-card">
+                <h3>⚠️ Simulation Mode</h3>
+                <p>In this challenge, YOU play both roles (attacker and admin) by:</p>
+                <ol>
+                    <li>Logging in as admin</li>
+                    <li>Visiting the external site (/external-site)</li>
+                    <li>The auto-submit will trigger while you're logged in</li>
+                </ol>
+                <p>In real attacks, the victim would be tricked into visiting the malicious page.</p>
+            </div>
+            
+            <div class="actions">
+                <a href="/" class="action-btn">Start Challenge</a>
+                <a href="/external-site" class="action-btn secondary">View Example Attack Page</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

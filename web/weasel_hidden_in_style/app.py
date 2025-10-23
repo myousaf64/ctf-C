@@ -4,8 +4,8 @@ import sys
 
 app = Flask(__name__)
 
-FLAG = "flag{style_sheets_can_hide_secrets}"
-SECRET_PATH = "/super-secret-page"
+FLAG = "flag{css_comments_reveal_hidden_paths}"
+SECRET_PATH = "/hidden-weasel-vault"
 
 def log_startup():
     info = {

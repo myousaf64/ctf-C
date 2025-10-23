@@ -43,88 +43,18 @@
                 </form>
 
                 <div id="loginResult" class="result-box" style="display: none;"></div>
-
-                <div class="login-footer">
-                    <a href="javascript:void(0)" onclick="showHints()" class="link">Need help?</a>
-                </div>
             </div>
         </div>
 
         <div class="challenge-box">
             <h3>🎯 Challenge Objective</h3>
             <p>
-                This login portal uses a vulnerable SQL query to authenticate users. 
-                Your mission is to bypass authentication using SQL injection and gain admin access.
+                Bypass the login authentication to access the admin panel and retrieve the flag.
             </p>
-            <div class="query-display">
-                <strong>Vulnerable Query:</strong>
-                <code>SELECT * FROM users WHERE username='[INPUT]' AND password='[INPUT]'</code>
-            </div>
-        </div>
-
-        <div id="hintsBox" class="hints-box" style="display: none;">
-            <h3>💡 SQL Injection Hints</h3>
-            <ol>
-                <li>The application doesn't sanitize input before inserting it into the SQL query</li>
-                <li>The query uses single quotes (') around the values</li>
-                <li>You need to make the WHERE clause always evaluate to true</li>
-                <li>Classic payload: <code>' OR '1'='1</code></li>
-                <li>This works because it creates: <code>WHERE username='' OR '1'='1' AND password='...'</code></li>
-                <li>Try the payload in the <strong>username</strong> field with any password</li>
-            </ol>
-            
-            <div class="payload-examples">
-                <h4>Example Payloads:</h4>
-                <div class="payload-grid">
-                    <button onclick="setPayload('\\' OR \\'1\\'=\\'1', 'anything')" class="payload-btn">
-                        ' OR '1'='1
-                    </button>
-                    <button onclick="setPayload('\\' OR 1=1--', 'anything')" class="payload-btn">
-                        ' OR 1=1--
-                    </button>
-                    <button onclick="setPayload('admin\\'--', 'anything')" class="payload-btn">
-                        admin'--
-                    </button>
-                    <button onclick="setPayload('\\' OR \\'a\\'=\\'a', 'anything')" class="payload-btn">
-                        ' OR 'a'='a
-                    </button>
-                </div>
-            </div>
-
-            <div class="explanation-box">
-                <h4>How It Works:</h4>
-                <p><strong>Normal Query:</strong></p>
-                <code>SELECT * FROM users WHERE username='admin' AND password='secret123'</code>
-                
-                <p><strong>Injected Query:</strong></p>
-                <code>SELECT * FROM users WHERE username='' OR '1'='1' AND password='anything'</code>
-                
-                <p>Since <code>'1'='1'</code> is always true, the query returns results and you're authenticated!</p>
-            </div>
-        </div>
-
-        <div class="learning-box">
-            <h3>📚 About SQL Injection</h3>
-            <p>
-                SQL Injection is one of the most critical web security vulnerabilities (OWASP Top 10 #3). 
-                It occurs when user input is inserted into SQL queries without proper sanitization.
-            </p>
-            <p><strong>Impact:</strong> Authentication bypass, data theft, database manipulation, remote code execution</p>
-            <p><strong>Prevention:</strong> Always use parameterized queries (prepared statements)</p>
         </div>
     </div>
 
     <script>
-        function showHints() {
-            const hintsBox = document.getElementById('hintsBox');
-            hintsBox.style.display = hintsBox.style.display === 'none' ? 'block' : 'none';
-        }
-
-        function setPayload(username, password) {
-            document.getElementById('username').value = username;
-            document.getElementById('password').value = password;
-        }
-
         async function attemptLogin(event) {
             event.preventDefault();
             
