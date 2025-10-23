@@ -1,29 +1,29 @@
 services:
 
   # WEB Category Challenges
-  weasel_training:
-    build: ./web/weasel_training
-    container_name: ctf_weasel_training
-    ports:
-      - "3317:3317"
-    environment:
-      FLASK_ENV: "production"
-      PYTHONDONTWRITEBYTECODE: "1"
-    restart: unless-stopped
-    networks:
-      - ctf_network
+  # weasel_training:
+  #   build: ./web/weasel_training
+  #   container_name: ctf_weasel_training
+  #   ports:
+  #     - "3317:3317"
+  #   environment:
+  #     FLASK_ENV: "production"
+  #     PYTHONDONTWRITEBYTECODE: "1"
+  #   restart: unless-stopped
+  #   networks:
+  #     - ctf_network
 
-  weasel_directory_exposed:
-    build: ./web/weasel_directory_exposed
-    container_name: ctf_weasel_directory_exposed
-    ports:
-      - "3400:3400"
-    environment:
-      FLASK_ENV: "production"
-      PYTHONDONTWRITEBYTECODE: "1"
-    restart: unless-stopped
-    networks:
-      - ctf_network
+  # weasel_directory_exposed:
+  #   build: ./web/weasel_directory_exposed
+  #   container_name: ctf_weasel_directory_exposed
+  #   ports:
+  #     - "3400:3400"
+  #   environment:
+  #     FLASK_ENV: "production"
+  #     PYTHONDONTWRITEBYTECODE: "1"
+  #   restart: unless-stopped
+  #   networks:
+  #     - ctf_network
 
   weasel_fuzzy_finder:
     build: ./web/weasel_fuzzy_finder
@@ -37,17 +37,17 @@ services:
     networks:
       - ctf_network
 
-  weasel_path_escape:
-    build: ./web/weasel_path_escape
-    container_name: ctf_weasel_path_escape
-    ports:
-      - "3402:3402"
-    environment:
-      FLASK_ENV: "production"
-      PYTHONDONTWRITEBYTECODE: "1"
-    restart: unless-stopped
-    networks:
-      - ctf_network
+  # weasel_path_escape:
+  #   build: ./web/weasel_path_escape
+  #   container_name: ctf_weasel_path_escape
+  #   ports:
+  #     - "3402:3402"
+  #   environment:
+  #     FLASK_ENV: "production"
+  #     PYTHONDONTWRITEBYTECODE: "1"
+  #   restart: unless-stopped
+  #   networks:
+  #     - ctf_network
 
   weasel_sqli_login:
     build: ./web/weasel_sqli_login
@@ -231,25 +231,25 @@ services:
     security_opt:
       - no-new-privileges:true
 
-  token_time_travel:
-    build: ./ali/token_time_travel
-    container_name: ctf_token_time_travel
-    ports:
-      - "8088:8088"
-    environment:
-      FLASK_ENV: "production"
-      PYTHONDONTWRITEBYTECODE: "1"
-    restart: unless-stopped
-    networks:
-      - ctf_network
-    healthcheck:
-      test:
-        - "CMD-SHELL"
-        - "wget -qO- http://localhost:8088/ > /dev/null || exit 1"
-      interval: "10s"
-      timeout: "3s"
-      retries: 5
-      start_period: "5s"
+  # token_time_travel:
+  #   build: ./ali/token_time_travel
+  #   container_name: ctf_token_time_travel
+  #   ports:
+  #     - "8088:8088"
+  #   environment:
+  #     FLASK_ENV: "production"
+  #     PYTHONDONTWRITEBYTECODE: "1"
+  #   restart: unless-stopped
+  #   networks:
+  #     - ctf_network
+  #   healthcheck:
+  #     test:
+  #       - "CMD-SHELL"
+  #       - "wget -qO- http://localhost:8088/ > /dev/null || exit 1"
+  #     interval: "10s"
+  #     timeout: "3s"
+  #     retries: 5
+  #     start_period: "5s"
 
 networks:
   ctf_network:

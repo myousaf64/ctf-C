@@ -17,25 +17,22 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 discover_challenges() {
     local challenges=()
     
-    # Search in ali/ and web/ directories
-    for category_dir in "$SCRIPT_DIR"/ali "$SCRIPT_DIR"/web; do
-        if [ -d "$category_dir" ]; then
-            category=$(basename "$category_dir")
-            for challenge_dir in "$category_dir"/*; do
-                if [ -d "$challenge_dir" ] && [ -f "$challenge_dir/app.py" ]; then
-                    challenge=$(basename "$challenge_dir")
-                    # Extract port from app.py
-                    port=$(grep -oP 'app\.run\([^)]*port\s*=\s*\K\d+' "$challenge_dir/app.py" 2>/dev/null || echo "")
-                    if [ -n "$port" ]; then
-                        challenges+=("$category|$challenge|$port")
-                    fi
-                fi
-            done
+    # Parse docker-compose.yml for container names and ports
+    local container_name=""
+    while IFS= read -r line; do
+        if [[ $line =~ ^[[:space:]]*container_name:[[:space:]]*(.+)$ ]]; then
+            container_name="${BASH_REMATCH[1]}"
+        elif [[ $line =~ ^[[:space:]]*-[[:space:]]\"([0-9]+): ]]; then
+            port="${BASH_REMATCH[1]}"
+            if [ -n "$container_name" ] && [ -n "$port" ]; then
+                challenges+=("$container_name|$port")
+                container_name=""
+            fi
         fi
-    done
+    done < "$SCRIPT_DIR/docker-compose.yml"
     
     # Sort by port
-    printf '%s\n' "${challenges[@]}" | sort -t'|' -k3 -n
+    printf '%s\n' "${challenges[@]}" | sort -t'|' -k2 -n
 }
 
 get_challenge_count() {
@@ -44,19 +41,20 @@ get_challenge_count() {
 
 
 show_urls() {
-    echo -e "${GREEN}═══ Challenge URLs ═══${NC}"
+    # Get the device's IP address
+    local device_ip
+    device_ip=$(ipconfig getifaddr en0 2>/dev/null || echo "localhost") # For macOS, use en0 for Wi-Fi
+
+    echo -e "${GREEN}All challenges are up:${NC}"
     echo ""
-    
-    local current_category=""
-    while IFS='|' read -r category challenge port; do
-        if [ "$category" != "$current_category" ]; then
-            [ -n "$current_category" ] && echo ""
-            current_category="$category"
-            echo -e "${YELLOW}${category^^} CATEGORY:${NC}"
-        fi
-        # Format challenge name nicely
-        local formatted_name=$(echo "$challenge" | tr '_' ' ' | sed 's/\b\(.\)/\u\1/g')
-        printf "  • %-30s → http://localhost:${port}\n" "$formatted_name"
+
+    local counter=0
+    while IFS='|' read -r container_name port; do
+        # Format the container name (replace underscores with spaces and capitalize words)
+        local formatted_name=$(echo "$container_name" | tr '_' ' ' | sed 's/\b\(.\)/\u\1/g')
+        # Print the formatted output
+        printf "  Weasel %02d: http://%s:%s (%s)\n" "$counter" "$device_ip" "$port" "$formatted_name"
+        counter=$((counter + 1))
     done < <(discover_challenges)
     echo ""
 }

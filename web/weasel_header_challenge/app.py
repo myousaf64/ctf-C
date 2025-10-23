@@ -3,7 +3,7 @@ from flask import Flask, request, render_template, make_response
 app = Flask(__name__)
 
 # --- ADMIN (do not publish to players) ---
-FLAG = "42BCN[WEASEL]{header_found_2a}"
+FLAG = "42BCN{header_found_2a}"
 HEADER_NAME = "X-Discovery-Key"
 HEADER_VALUE = "open-me"
 # -----------------------------------------
