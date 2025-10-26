@@ -30,7 +30,7 @@ Before running the challenges, ensure you have the following installed:
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/your-username/ctf-C.git
    cd ctf-C
    ```
 
@@ -89,7 +89,7 @@ Before running the challenges, ensure you have the following installed:
 The `ctf-manager.sh` script provides convenient management of all challenges:
 
 ```bash
-# Start all challenges (default action shows help if no command given)
+# Start all challenges
 ./ctf-manager.sh start
 
 # Stop all challenges
