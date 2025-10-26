@@ -30,7 +30,7 @@ Before running the challenges, ensure you have the following installed:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/absalem42/ctf-C.git
+   git clone <repository-url>
    cd ctf-C
    ```
 
@@ -73,9 +73,14 @@ Before running the challenges, ensure you have the following installed:
 |-----------|------|------------|-------------|
 | **timing_is_everything** | 8086 | Easy | Interactive timing-based challenge |
 | **command_archaeology** | 8087 | Intermediate | Command injection with blacklist bypass |
-| **token_time_travel** | 8088 | Intermediate | JWT manipulation and "none" algorithm exploit |
 
-> **Note**: Some challenges may be commented out in `docker-compose.yml`. Uncomment them to enable.
+**Currently Disabled Challenges** (commented out in `docker-compose.yml`):
+- weasel_training (Port 3317)
+- weasel_directory_exposed (Port 3400)
+- weasel_path_escape (Port 3402)
+- token_time_travel (Port 8088) - JWT manipulation challenge
+
+> **Note**: To enable disabled challenges, uncomment their service definitions in `docker-compose.yml` and run `./ctf-manager.sh start`.
 
 ## 📖 Usage
 
@@ -84,10 +89,7 @@ Before running the challenges, ensure you have the following installed:
 The `ctf-manager.sh` script provides convenient management of all challenges:
 
 ```bash
-# Display help and challenge count
-./ctf-manager.sh help
-
-# Start all challenges
+# Start all challenges (default action shows help if no command given)
 ./ctf-manager.sh start
 
 # Stop all challenges
@@ -156,7 +158,6 @@ Each challenge directory contains:
 2. command_archaeology (Port 8087)
 3. weasel_session_forge (Port 3405)
 4. weasel_sqli_portal (Port 5002)
-5. token_time_travel (Port 8088)
 
 ### Advanced Track
 1. weasel_invoice_viewer (Port 3404)
